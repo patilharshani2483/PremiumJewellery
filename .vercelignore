@@ -1,0 +1,11 @@
+node_modules
+.env
+backend/.data
+backend/.outbox
+backend/test
+frontend/dist
+backend/dist
+.shoot
+brand
+tools
+*.log

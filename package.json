@@ -1,0 +1,31 @@
+{
+  "name": "rajani-jewels",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n db,api,web -c blue,yellow,magenta \"npm run db -w backend\" \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "db": "npm run db -w backend",
+    "build": "npm run build -w frontend && npm run build -w backend",
+    "start": "npm run start -w backend",
+    "seed": "npm run seed -w backend --",
+    "typecheck": "npm run typecheck -w frontend && npm run typecheck -w backend",
+    "test": "npm run test -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "ffmpeg-static": "^5.3.0",
+    "playwright-core": "^1.66.1"
+  },
+  "overrides": {
+    "three": "0.180.0",
+    "@types/three": "0.180.0"
+  }
+}

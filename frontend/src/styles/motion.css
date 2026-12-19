@@ -1,0 +1,32 @@
+/* ── Site-wide motion. Reduced-motion visitors are covered by the rule in base.css and the block at the end. ── */
+.spark { position: fixed; z-index: 140; pointer-events: none; translate: -50% -50%; background: radial-gradient(circle, #fff, #ffd98a 45%, #e8a93f); clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: spark 0.8s ease-out forwards; }
+@keyframes spark { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(120deg) scale(0.2); } }
+
+/* a band of gold light crosses the screen when the page changes */
+.page-light { position: fixed; z-index: 130; top: -10%; bottom: -10%; left: 0; width: 42vw; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(255 226 160 / 0.5) 45%, rgb(255 250 235 / 0.75) 50%, rgb(255 226 160 / 0.5) 55%, transparent); transform: translateX(-130%) skewX(-14deg); animation: page-light 0.95s 0.05s cubic-bezier(0.5, 0, 0.3, 1) both; }
+@keyframes page-light { to { transform: translateX(290%) skewX(-14deg); } }
+
+/* the logo catches the light every few seconds */
+.brand { position: relative; } .brand::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.95) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat; -webkit-mask: url(/logo.webp) center / contain no-repeat; mask: url(/logo.webp) center / contain no-repeat; animation: logo-shine 6s 2s ease-in-out infinite; }
+@keyframes logo-shine { 0% { background-position: 130% 0; } 28%, 100% { background-position: -40% 0; } }
+
+/* solid buttons glow and shimmer */
+.btn.gold { animation: btn-glow 3.2s ease-in-out infinite alternate; } @keyframes btn-glow { from { box-shadow: 0 6px 18px -8px rgb(232 180 90 / 0.4); } to { box-shadow: 0 10px 34px -6px rgb(255 206 120 / 0.8); } }
+.btn:active:not(:disabled) { transform: scale(0.96); } .badge { animation: badge-pop 0.5s var(--ease); } @keyframes badge-pop { from { scale: 0; } 60% { scale: 1.25; } }
+
+/* page headings arrive with a gold underline and slow-moving silk */
+.page-head { animation: silk-drift 24s ease-in-out infinite alternate; } @keyframes silk-drift { to { background-position: 0 0, 50% 25%; } }
+.page-head h1 { animation: head-in 0.9s 0.1s var(--ease) both; } @keyframes head-in { from { opacity: 0; transform: translateY(26px); } }
+
+/* Content rises into place as it scrolls in. Browsers without scroll timelines simply show it. */
+@supports (animation-timeline: view()) {
+  .scroll-line { position: absolute; z-index: 3; inset: auto 0 0; height: 3px; background: linear-gradient(90deg, #a86f1c, #ffe3a0, #e0a53c); transform-origin: 0 50%; animation: grow-x linear both; animation-timeline: scroll(root); }
+  @keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .grid-products > .card, .panel, .about-row, .faq > *, .col-card, .review, .footer-cols > *, .footer-news { animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    .grid-products > .card:nth-child(even) { animation-range: entry 8% entry 60%; }
+    @keyframes rise-in { from { opacity: 0.35; transform: translateY(48px) scale(0.965); } to { opacity: 1; transform: none; } }
+  }
+}
+@supports not (animation-timeline: view()) { .scroll-line { display: none; } }
+@media (prefers-reduced-motion: reduce) { .page-light, .brand::after { display: none; } }
