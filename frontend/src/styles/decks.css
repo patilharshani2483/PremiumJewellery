@@ -1,0 +1,9 @@
+/* Collections: each one a full screen, the next slides over it */
+.decks { position: relative; }
+.deck { position: sticky; top: 0; height: max(78svh, 31rem); max-height: 46rem; overflow: hidden; display: grid; align-items: center; background: radial-gradient(ellipse 60% 80% at 20% 60%, #1a1815, var(--color-background)); border-top: 1px solid var(--color-border-strong); box-shadow: 0 -3rem 5rem -1rem rgb(0 0 0 / 0.75); }
+.deck-photo { position: absolute; inset: 0 0 0 auto; width: 64%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%); } .deck.tall .deck-photo { width: 56%; } .deck-photo img { width: 100%; height: 100%; object-fit: cover; }
+.deck .wrap { position: relative; } .deck-words { display: grid; gap: 1.7rem; justify-items: start; max-width: 36rem; } .deck h2 { font-size: clamp(2.9rem, 5.8vw, 5.8rem); line-height: 0.9; } .deck p { font: 400 clamp(1.3rem, 1.7vw, 1.6rem)/1.4 var(--display); max-width: 30ch; } .deck .row { gap: 1.8rem; margin-top: 0.4rem; }
+.deck.flip { background: radial-gradient(ellipse 60% 80% at 80% 60%, #1a1815, var(--color-background)); } .deck.flip .deck-photo { inset: 0 auto 0 0; -webkit-mask-image: linear-gradient(270deg, transparent, #000 42%); mask-image: linear-gradient(270deg, transparent, #000 42%); } .deck.flip .deck-words { margin-left: auto; width: min(100%, 36rem); }
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
+  .deck { align-items: end; height: max(72svh, 31rem); } .deck-photo, .deck.tall .deck-photo, .deck.flip .deck-photo { inset: 0 0 26% 0; width: auto; -webkit-mask-image: linear-gradient(#000 32%, transparent 86%); mask-image: linear-gradient(#000 32%, transparent 86%); } .deck .wrap { padding-bottom: 2.4rem; } .deck-words, .deck.flip .deck-words { gap: 1rem; margin-left: 0; } .deck h2 { font-size: clamp(2.6rem, 11.5vw, 4.2rem); } .deck p { font-size: 1.2rem; }
+}

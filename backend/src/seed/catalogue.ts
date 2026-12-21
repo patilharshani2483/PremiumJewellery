@@ -97,7 +97,7 @@ const rows: Row[] = [
     "Nine pearls, spaced like rain on a wire.", "Light enough to forget, until someone asks about it."],
   // ── Pendants
   ["chatoyant-crest-pendant", "Chatoyant Crest Pendant", "pendants", "chatoyance", ["gold", "18K yellow gold", 4.2], [52900], ["Emerald", "0.55 ct marquise emerald, 0.40 ct diamonds"], "Crest 16 mm, chain 450 mm", ONE, ["everyday", "gifting", "evening"], ["cat-pendant", "yellow", "emerald", "marquise", "diamond"], "burgundy", "best new", 16,
-    "The piece the house is named for.", "A faceted outline, two ears and one narrow green eye. Look straight at it and the slit of light down the centre looks back."],
+    "The crest, with one emerald at its heart.", "A faceted outline, two ears and one narrow green eye. Look straight at it and the slit of light down the centre looks back."],
   ["solis-solitaire-pendant", "Solis Solitaire Pendant", "pendants", "first-light", ["gold", "14K rose gold", 2.1], [29900, 33500], ["Diamond", "0.40 ct lab-grown round brilliant"], "Stone 4.8 mm, chain 450 mm", ONE, ["everyday", "anniversary"], ["solitaire-pendant", "rose", "diamond", "round"], "blush", "", 19,
     "A single brilliant that rests at the collarbone.", "The bail is hidden behind the stone, so it seems to float on the chain."],
   ["midnight-heart-pendant", "Midnight Heart Pendant", "pendants", "velvet-hour", ["silver", "925 silver, rhodium plated", 3.8], [5490, 6490], ["Sapphire", "Simulated sapphire heart, zirconia halo"], "15 mm, chain 450 mm", ONE, ["gifting", "anniversary"], ["halo-pendant", "white", "sapphire", "heart", "diamond"], "champagne", "best", 30,
@@ -130,6 +130,7 @@ const rows: Row[] = [
     "Two silver cords, tightly twisted.", "Rassi means rope. It gathers a softer shine the more you wear it."],
   ["shagun-bangle-set", "Shagun Bangle Set", "bangles", "utsav", ["silver", "925 silver, gold plated", 42.0], [14900, 17500], ["Zirconia", "One pavé band, three plain"], "Set of four", BANGLE, ["wedding", "festive", "gifting"], ["bangle-set", "yellow", "diamond", "round"], "ivory", "best new", 18,
     "Four bangles that already know each other.", "Two ropes, one plain and one bright. Give them together, wear them however you like."],
+  // ── Party wear
 ];
 
 export const PRODUCTS: SeedProduct[] = rows.map(

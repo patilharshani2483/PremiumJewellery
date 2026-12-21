@@ -1,0 +1,20 @@
+/* The films: pages/Gallery.tsx */
+.films { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: clamp(0.7rem, 1.2vw, 1.2rem); }
+.films button { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: #000; border: 1px solid var(--color-border); transition: border-color 0.5s; }
+.films :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.films button > span { position: absolute; right: 0.8rem; bottom: 0.8rem; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--color-border-strong); background: rgb(8 6 5 / 0.6); color: var(--color-gold-light); transition: transform 0.5s var(--ease); }
+@media (hover: hover) { .films button:hover { border-color: var(--color-gold); } .films button:hover > span { transform: scale(1.12); } }
+@media (max-width: 700px) { .films { grid-template-columns: 1fr 1fr; } .films button > span { width: 2.1rem; height: 2.1rem; } }
+.films-more { margin-top: 2.4rem; text-align: center; }
+.film-big { display: grid; gap: 1rem; padding: 1rem; } .film-big video { width: 100%; max-height: 72vh; background: #000; object-fit: contain; }
+
+/* A piece whose price is given on request */
+.price .ask { color: var(--color-gold-light); }
+/* Catalogue photographs are shown whole: the softened copy of the same photograph fills the space around them */
+.pg-img.whole { background: #000 center / cover; } .pg-main .pg-img.whole img { object-fit: contain; } .pg-main video.whole { object-fit: contain; background: #000; }
+
+/* Our story: the owner and her certificates */
+.certs { display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: clamp(1rem, 3vw, 3rem); } .certs img { width: 100%; height: auto; border: 1px solid var(--color-border-strong); }
+.about-crafts { border-bottom: 1px solid var(--color-border); } .about-crafts a { display: grid; grid-template-columns: 1fr 1.5fr; gap: 0.4rem 2rem; padding: 1.3rem 0; border-top: 1px solid var(--color-border); } .about-crafts b { font: 400 1.8rem/1.2 var(--display); transition: color 0.3s; } .about-crafts a:hover b { color: var(--color-gold-light); }
+.doc section > ul { list-style: disc; padding-left: 1.2rem; display: grid; gap: 0.35rem; margin-top: 0.6rem; }
+@media (max-width: 700px) { .certs, .about-crafts a { grid-template-columns: minmax(0, 1fr); } }

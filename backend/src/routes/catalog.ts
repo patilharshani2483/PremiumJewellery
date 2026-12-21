@@ -26,7 +26,7 @@ const SORT: Record<string, Record<string, 1 | -1>> = {
   rating: { rating: -1, reviewCount: -1, _id: 1 },
   popular: { sold: -1, isBestseller: -1, _id: 1 },
 };
-const SEARCHED = ["name", "category", "collectionSlug", "stone", "stoneDetail", "purity", "blurb", "occasions"];
+const SEARCHED = ["name", "sku", "typeName", "specs.value", "category", "collectionSlug", "stone", "stoneDetail", "purity", "blurb", "occasions"];
 
 catalog.get("/site", async (_req, res) => {
   const [categories, collections, counts] = await Promise.all([
@@ -59,14 +59,16 @@ catalog.get("/products", async (req, res) => {
   if (q.best === "1") base.isBestseller = true;
 
   const filters: Record<string, any> = {};
+  if (q.type) filters.type = { $in: list(q.type) };
   if (q.collection) filters.collectionSlug = { $in: list(q.collection) };
   if (q.material) filters.material = { $in: list(q.material) };
   if (q.stone) filters.stone = { $in: list(q.stone) };
   if (q.occasion) filters.occasions = { $in: list(q.occasion) };
-  if (q.sale === "1") filters.$expr = { $gt: ["$mrp", "$price"] };
+  if (q.tone) filters.tones = { $in: list(q.tone) };
+  if (q.sale === "1") filters.$expr = { $and: [{ $gt: ["$price", 0] }, { $gt: ["$mrp", "$price"] }] };
   const min = Number(q.min) || 0;
   const max = Number(q.max) || 0;
-  if (min || max) filters.price = { ...(min && { $gte: min }), ...(max && { $lte: max }) };
+  if (min || max) filters.price = { $gte: Math.max(1, min), ...(max && { $lte: max }) };
 
   const limit = Math.min(48, Math.max(1, Math.floor(Number(q.limit) || 12)));
   const page = Math.max(1, Math.floor(Number(q.page) || 1));
@@ -74,12 +76,14 @@ catalog.get("/products", async (req, res) => {
   const facet = (field: string, unwind = false): any[] => [
     ...(unwind ? [{ $unwind: `$${field}` }] : []), { $group: { _id: `$${field}`, n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } },
   ];
+  const sort = SORT[String(q.sort)] ?? SORT.featured;
   const [items, total, [facets]] = await Promise.all([
-    Product.find(where).sort(SORT[String(q.sort)] ?? SORT.featured).skip((page - 1) * limit).limit(limit).lean<ProductT[]>(),
+    // Sorted by price, pieces without one come last.
+    Product.aggregate<ProductT>([{ $match: where }, ...("price" in sort ? [{ $addFields: { ask: { $eq: ["$price", 0] } } }] : []), { $sort: { ...("price" in sort && { ask: 1 }), ...sort } }, { $skip: (page - 1) * limit }, { $limit: limit }] as any[]),
     Product.countDocuments(where),
     Product.aggregate([{ $match: base }, { $facet: {
-      category: facet("category"), collection: facet("collectionSlug"), material: facet("material"), stone: facet("stone"), occasion: facet("occasions", true),
-      price: [{ $group: { _id: null, min: { $min: "$price" }, max: { $max: "$price" } } }],
+      category: facet("category"), type: [{ $match: { type: { $gt: "" } } }, { $group: { _id: "$type", n: { $sum: 1 }, name: { $first: "$typeName" } } }, { $sort: { n: -1, _id: 1 } }], collection: facet("collectionSlug"), material: facet("material"), stone: facet("stone"), occasion: facet("occasions", true),
+      price: [{ $match: { price: { $gt: 0 } } }, { $group: { _id: null, min: { $min: "$price" }, max: { $max: "$price" } } }],
     } }]),
   ]);
   const tidy = (a: { _id: string; n: number }[]) => a.filter((x) => x._id).map((x) => ({ value: x._id, count: x.n }));
@@ -87,7 +91,7 @@ catalog.get("/products", async (req, res) => {
   res.json({
     items: items.map(card), total, page, pages: Math.max(1, Math.ceil(total / limit)),
     facets: {
-      category: tidy(facets.category), collection: tidy(facets.collection), material: tidy(facets.material), stone: tidy(facets.stone),
+      category: tidy(facets.category), type: facets.type.map((x: any) => ({ value: x._id, count: x.n, label: x.name })), collection: tidy(facets.collection), material: tidy(facets.material), stone: tidy(facets.stone),
       occasion: tidy(facets.occasion), price: { min: range.min, max: range.max },
     },
   });
@@ -97,7 +101,7 @@ catalog.get("/products/:slug", async (req, res) => {
   const p = await Product.findOne({ slug: req.params.slug, active: true }).lean<ProductT>();
   if (!p) throw notFound("That piece");
   const [near, rest, reviews, dist, collection] = await Promise.all([
-    Product.find({ active: true, _id: { $ne: p._id }, collectionSlug: p.collectionSlug }).limit(4).lean<ProductT[]>(),
+    Product.find({ active: true, _id: { $ne: p._id }, ...(p.type ? { type: p.type } : { collectionSlug: p.collectionSlug }) }).limit(4).lean<ProductT[]>(),
     Product.find({ active: true, _id: { $ne: p._id }, category: p.category }).limit(8).lean<ProductT[]>(),
     Review.find({ product: p._id, status: "approved" }).sort({ createdAt: -1 }).limit(30).lean(),
     Review.aggregate([{ $match: { product: p._id, status: "approved" } }, { $group: { _id: "$rating", n: { $sum: 1 } } }]),
@@ -106,7 +110,7 @@ catalog.get("/products/:slug", async (req, res) => {
   const related = [...near, ...rest.filter((r) => !near.some((x) => String(x._id) === String(r._id)))].slice(0, 8);
   res.json({
     product: {
-      ...card(p), sku: p.sku, images: p.images, video: p.video, description: p.description, stoneDetail: p.stoneDetail, weight: p.weight,
+      ...card(p), specs: p.specs ?? [], images: p.images, video: p.video, description: p.description, stoneDetail: p.stoneDetail, weight: p.weight,
       dimensions: p.dimensions, occasions: p.occasions, design: p.design, collectionName: collection?.name ?? "",
     },
     related: related.map(card),
@@ -129,10 +133,10 @@ catalog.post("/products/:slug/reviews", writeLimiter, requireUser, async (req, r
 });
 
 catalog.get("/reviews/featured", async (_req, res) => {
-  const r = await Review.find({ status: "approved", featured: true }).sort({ createdAt: -1 }).limit(8)
-    .populate<{ product: ProductT | null }>("product", "name slug images").lean();
+  const r = await Review.find({ status: "approved", featured: true }).sort({ createdAt: -1 }).limit(24)
+    .populate<{ product: ProductT | null }>({ path: "product", select: "name slug images", match: { active: true } }).lean();
   res.json({
-    reviews: r.filter((x) => x.product).map((x) => ({
+    reviews: r.filter((x) => x.product).slice(0, 8).map((x) => ({
       id: String(x._id), author: x.author, city: x.city, rating: x.rating, title: x.title, body: x.body, sample: x.sample,
       product: { name: x.product!.name, slug: x.product!.slug, image: x.product!.images[0]?.small },
     })),

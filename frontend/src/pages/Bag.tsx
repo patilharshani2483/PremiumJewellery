@@ -20,7 +20,7 @@ export function CouponBox({ q }: { q?: Quote }) {
   return (
     <form className="stack" style={{ gap: ".5rem" }} onSubmit={(e) => { e.preventDefault(); set({ coupon: String(new FormData(e.currentTarget).get("code")).trim().toUpperCase() }); }}>
       <div className="news-row"><input key={coupon} name="code" className="input" defaultValue={coupon} placeholder="Offer code" aria-label="Offer code" maxLength={30} style={{ textTransform: "uppercase" }} /><button className="btn slim">Apply</button></div>
-      {coupon && q?.coupon && (q.coupon.ok ? <p className="small" style={{ color: "var(--good)" }}>{q.coupon.message}</p> : <Err>{q.coupon.message}</Err>)}
+      {coupon && q?.coupon && (q.coupon.ok ? <p className="small" style={{ color: "var(--color-gold-light)" }}>{q.coupon.message}</p> : <Err>{q.coupon.message}</Err>)}
       {coupon && <button type="button" className="link small" style={{ justifySelf: "start" }} onClick={() => set({ coupon: "" })}>Remove code</button>}
     </form>
   );
@@ -42,7 +42,7 @@ export default function Bag() {
             <CouponBox q={data} />
             {data && <Sums q={data} />}
             {blocked && <Err>Some pieces are not available in that quantity. Adjust them to continue.</Err>}
-            <button type="button" className="btn wide" disabled={!data || blocked} onClick={() => nav("/checkout")}>CHECK OUT</button>
+            <button type="button" className="btn wide" disabled={!data || blocked} onClick={() => nav("/checkout")}>Check out</button>
             <Link className="link" to="/shop" style={{ justifySelf: "center" }}>Keep browsing</Link>
           </aside>
         </div>

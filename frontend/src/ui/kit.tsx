@@ -1,32 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, ChevronDown, Heart, LockKeyhole, Menu, Minus, Pause, Play, Plus, Rotate3d, RotateCcw, Search, ShoppingBag, SlidersHorizontal, Truck, Undo2, User, X, Gem, House, LayoutGrid } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, inr, type Card, type DetailResponse, type OrderT } from "../lib/api";
 import { addToBag, oops, toggleWish, useStore } from "../lib/store";
+import { isWhole, lightFilm } from "../config";
+import { askFor } from "../lib/enquire";
 import { Crest } from "./Logo";
+import { useMedia } from "./media";
+import { Turning } from "./Turning";
 
-const PATHS: Record<string, string> = {
-  search: "M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 20 20",
-  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20c.8-3.700 3.800-5.500 7.500-5.500s6.700 1.800 7.500 5.500",
-  heart: "M12 20C5 15.300 3.500 11.700 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 2.700-1.500 6.300-8.500 11Z",
-  bag: "M5.500 8.500h13l1 11.500h-15l1-11.500ZM8.500 8.500V7a3.500 3.500 0 0 1 7 0v1.500",
-  menu: "M3.500 7h17M3.500 12h17M3.500 17h11",
-  close: "M6 6l12 12M18 6 6 18",
-  left: "M14.500 5.500 8 12l6.500 6.500",
-  right: "M9.500 5.500 16 12l-6.500 6.500",
-  down: "M5.500 9.500 12 16l6.500-6.500",
-  plus: "M12 5v14M5 12h14",
-  play: "M8 5.500v13l11-6.500-11-6.500Z",
-  cube: "M12 3.500 19.500 8v8L12 20.500 4.500 16V8L12 3.500ZM4.500 8l7.500 4.500L19.500 8M12 12.500v8",
-  zoom: "M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 20 20M10.500 8v5M8 10.500h5",
-  truck: "M3 6.500h11v10H3zM14 10h3.500l3 3.200v3.300H14M7 19a1.800 1.800 0 1 0 0-3.600A1.800 1.800 0 0 0 7 19ZM17 19a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Z",
-  bell: "M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 1.500H5l1.500-1.500ZM10.500 20.500h3",
-  filter: "M4 7h10M18 7h2M4 17h2M10 17h10M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z",
+const ICONS = {
+  search: Search, home: House, grid: LayoutGrid, spark: Gem, user: User, heart: Heart, bag: ShoppingBag, menu: Menu, close: X, left: ArrowLeft, right: ArrowRight, down: ChevronDown, plus: Plus, minus: Minus,
+  play: Play, pause: Pause, cube: Rotate3d, replay: RotateCcw, lock: LockKeyhole, truck: Truck, return: Undo2, filter: SlidersHorizontal,
 };
-export const Icon = ({ name }: { name: string }) => (
-  <svg className="icon" viewBox="0 0 24 24" aria-hidden><path d={PATHS[name]} /></svg>
-);
+/** One icon family (Lucide), one size, one line weight. */
+export const Icon = ({ name }: { name: keyof typeof ICONS }) => { const I = ICONS[name]; return <I className="icon" strokeWidth={1.25} aria-hidden />; };
 
 const MARQUISE = "M8 0Q13 8 8 16Q3 8 8 0Z";
 /** Ratings are counted in cat's-eyes rather than stars. */
@@ -37,7 +27,7 @@ export function Stars({ value, count }: { value: number; count?: number }) {
       <svg viewBox="0 0 80 16" role="img" aria-label={`Rated ${value} out of 5`}>
         <defs><clipPath id={id}><rect width={value * 16} height="16" /></clipPath></defs>
         {[0, 1].map((k) => (
-          <g key={k} fill={k ? "#a87b3c" : "none"} stroke="#a87b3c" clipPath={k ? `url(#${id})` : undefined}>
+          <g key={k} fill={k ? "currentColor" : "none"} stroke="currentColor" clipPath={k ? `url(#${id})` : undefined}>
             {[0, 1, 2, 3, 4].map((i) => <path key={i} transform={`translate(${i * 16} 0) scale(1 .94) translate(0 .5)`} d={MARQUISE} />)}
           </g>
         ))}
@@ -48,6 +38,7 @@ export function Stars({ value, count }: { value: number; count?: number }) {
 }
 
 export function Price({ price, mrp, size }: { price: number; mrp?: number; size?: string }) {
+  if (!price) return <span className="price" style={size ? { fontSize: `calc(${size} * 0.82)` } : undefined}><span className="ask">Price on request</span></span>;
   const off = mrp && mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
   return (
     <span className="price" style={size ? { fontSize: size } : undefined}>
@@ -66,43 +57,38 @@ export function WishButton({ id, name, className = "" }: { id: string; name: str
   );
 }
 
-export function ProductCard({ p, eager }: { p: Card; eager?: boolean }) {
-  const media = useRef<HTMLDivElement>(null);
+/**
+ * `lead` marks the piece a catalogue spread gives its double page to. `turning` keeps the piece turning while it is on screen;
+ * any other card turns while a mouse rests on it. `label` is the style it is known by.
+ */
+export function ProductCard({ p, eager, lead, turning, label }: { p: Card; eager?: boolean; lead?: boolean; turning?: boolean; label?: string }) {
   const set = useStore((s) => s.set);
-  const tilt = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" || !media.current) return;
-    const r = media.current.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    const s = media.current.style;
-    s.setProperty("--ry", `${(x - 0.5) * 9}deg`);
-    s.setProperty("--rx", `${(0.5 - y) * 7}deg`);
-    s.setProperty("--sc", "1.05");
-    s.setProperty("--mx", `${x * 100}%`);
-    s.setProperty("--my", `${y * 100}%`);
-  };
-  const rest = () => ["--rx", "--ry", "--sc"].forEach((k) => media.current?.style.removeProperty(k));
+  const mouse = useMedia("(hover: hover) and (pointer: fine)");
+  const [over, setOver] = useState(false);
+  const [a, b] = p.images;
+  const photo = (i: typeof a) => isWhole(i.src) && i.small ? { src: i.small } : ({ src: i.small || i.src, srcSet: i.small ? `${i.small} 520w, ${i.src} 1000w` : undefined, sizes: lead ? "(max-width: 999px) 50vw, 48vw" : "(max-width: 700px) 50vw, 25vw" });
   return (
-    <article className="card" onPointerMove={tilt} onPointerLeave={rest}>
-      <div className="card-media" ref={media}>
-        <div className="card-tilt">
-          <img src={p.images[0]?.small || p.images[0]?.src} alt={p.images[0]?.alt || p.name} width={520} height={650} loading={eager ? "eager" : "lazy"} decoding="async" />
-          {p.images[1] && <img className="alt" src={p.images[1].small || p.images[1].src} alt="" width={520} height={650} loading="lazy" decoding="async" />}
-        </div>
-        {p.stock === 0 ? <span className="card-tag">Sold out</span> : p.stock <= 3 ? <span className="card-tag">Only {p.stock} left</span> : p.isNew ? <span className="card-tag">New</span> : null}
+    <article className={`card ${turning ? "turns" : ""}`} onPointerEnter={() => mouse && setOver(true)} onPointerLeave={() => setOver(false)}>
+      <div className="card-media" data-tilt>
+        {a && <img {...photo(a)} alt={a.alt || p.name} width={520} height={650} loading={eager ? "eager" : "lazy"} decoding="async" />}
+        {b && <img {...photo(b)} className="alt" alt="" width={520} height={650} loading="lazy" decoding="async" />}
+        {p.video && (turning || over) && <Turning src={lightFilm(p.video)} />}
+        {!p.price ? p.isNew && <span className="card-tag">New</span> : p.stock === 0 ? <span className="card-tag">Sold out</span> : p.stock <= 3 ? <span className="card-tag">Only {p.stock} left</span> : p.isNew ? <span className="card-tag">New</span> : null}
         <WishButton id={p.id} name={p.name} />
         <div className="card-actions">
           <button type="button" className="qv" onClick={() => set({ quick: p.slug })}>Quick view<span className="sr"> of {p.name}</span></button>
-          <button type="button" disabled={!p.stock} onClick={() => (p.sizes.length ? set({ quick: p.slug }) : addToBag(p.id, ""))}>
+          {!p.price ? <a href={askFor(p)} target="_blank" rel="noreferrer">Enquire<span className="sr"> about {p.name} on WhatsApp</span></a> : <button type="button" disabled={!p.stock} onClick={() => (p.sizes.length ? set({ quick: p.slug }) : addToBag(p.id, ""))}>
             {!p.stock ? "Sold out" : p.sizes.length ? "Choose size" : "Add to bag"}<span className="sr">: {p.name}</span>
-          </button>
+          </button>}
         </div>
       </div>
       <div className="card-body">
+        {label && label !== p.name && <p className="card-style">{label}</p>}
         <h3 className="card-name"><Link to={`/product/${p.slug}`}>{p.name}</Link></h3>
-        <p className="card-meta">{p.purity}</p>
         <Price price={p.price} mrp={p.mrp} />
-        {p.reviewCount > 0 && <Stars value={p.rating} count={p.reviewCount} />}
+        <p className="card-meta">{p.purity}{!p.price && p.sku && `, ${p.sku}`}</p>
+        {turning && p.reviewCount > 0 && <Stars value={p.rating} count={p.reviewCount} />}
+        {lead && p.blurb !== p.name && <p className="card-blurb">{p.blurb}</p>}
       </div>
     </article>
   );
@@ -223,9 +209,9 @@ export const Err = ({ children }: { children?: ReactNode }) => (children ? <p cl
 export function Qty({ value, onChange, max = 10, min = 1, label }: { value: number; onChange: (n: number) => void; max?: number; min?: number; label: string }) {
   return (
     <span className="qty" role="group" aria-label={`Quantity of ${label}`}>
-      <button type="button" aria-label="One fewer" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+      <button type="button" aria-label="One fewer" disabled={value <= min} onClick={() => onChange(value - 1)}><Icon name="minus" /></button>
       <span aria-live="polite">{value}</span>
-      <button type="button" aria-label="One more" disabled={value >= Math.min(10, max)} onClick={() => onChange(value + 1)}>+</button>
+      <button type="button" aria-label="One more" disabled={value >= Math.min(10, max)} onClick={() => onChange(value + 1)}><Icon name="plus" /></button>
     </span>
   );
 }
@@ -268,7 +254,7 @@ export function SizePicker({ sizes, value, onChange, category }: { sizes: string
   if (!sizes.length) return null;
   return (
     <fieldset className="sizes">
-      <legend>{category === "bangles" ? "Bangle size (inches)" : category === "rings" ? "Ring size (Indian)" : "Length"}{value && <b> {value}</b>}</legend>
+      <legend>{sizes[0].startsWith("2.") ? "Bangle size (inches)" : ["rings", "rings-nose", "mens"].includes(category) ? "Ring size (Indian)" : "Length"}{value && <b> {value}</b>}</legend>
       <div className="row">
         {sizes.map((s) => (
           <label key={s} className={s === value ? "on" : ""}><input type="radio" className="sr" name={`size-${category}`} value={s} checked={s === value} onChange={() => onChange(s)} />{s}</label>
@@ -290,17 +276,17 @@ export function QuickView() {
   return (
     <Modal open={Boolean(quick)} onClose={close} label="Quick view" width="58rem">
       <div className="quick">
-        <div className="quick-img">{p ? <img src={p.images[0]?.src} alt={p.images[0]?.alt || p.name} width={1000} height={1250} /> : <div className="skeleton" />}</div>
+        <div className="quick-img">{p ? <img src={isWhole(p.images[0]?.src) ? p.images[0].small : p.images[0]?.src} alt={p.images[0]?.alt || p.name} width={1000} height={1250} /> : <div className="skeleton" />}</div>
         <div className="quick-body stack">
           {p ? (
             <>
               <h2>{p.name}</h2>
               <Price price={p.price} mrp={p.mrp} size="1.25rem" />
-              <p>{p.blurb}</p>
-              <p className="muted">{p.purity}. {p.stoneDetail}.</p>
+              {p.blurb !== p.name && <p>{p.blurb}</p>}
+              <p className="muted">{[p.purity, p.stoneDetail, !p.price && p.sku].filter(Boolean).join(". ")}.</p>
               <SizePicker sizes={p.sizes} value={size} onChange={(s) => { setSize(s); setNudge(false); }} category={p.category} />
               {nudge && <Err>Choose a size first.</Err>}
-              <button type="button" className="btn wide" disabled={!p.stock} onClick={() => (p.sizes.length && !size ? setNudge(true) : addToBag(p.id, size))}>{p.stock ? "ADD TO BAG" : "SOLD OUT"}</button>
+              {!p.price ? <a className="btn wide" href={askFor(p, size)} target="_blank" rel="noreferrer">Enquire on WhatsApp</a> : <button type="button" className="btn wide" disabled={!p.stock} onClick={() => (p.sizes.length && !size ? setNudge(true) : addToBag(p.id, size))}>{p.stock ? "Add to bag" : "Sold out"}</button>}
               <Link className="link" to={`/product/${p.slug}`} onClick={close} style={{ justifySelf: "start" }}>See all details</Link>
             </>
           ) : <div className="skeleton" style={{ height: "16rem" }} />}

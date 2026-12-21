@@ -14,7 +14,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return undefined;
           if (/[\\/](three|three-mesh-bvh|three-stdlib|@react-three|camera-controls|troika)/.test(id)) return "three";
-          if (/[\\/](gsap|framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return "motion";
+          if (/[\\/](framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return "motion";
           if (/[\\/](react|react-dom|react-router|react-router-dom|scheduler|@tanstack|zustand)[\\/]/.test(id)) return "react";
           return undefined;
         },

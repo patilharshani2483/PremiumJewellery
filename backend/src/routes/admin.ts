@@ -44,7 +44,7 @@ admin.get("/analytics", async (req, res) => {
       { $sort: { revenue: -1 } }, { $limit: 6 },
     ]),
     Order.aggregate([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
-    Product.find({ active: true, stock: { $lte: 5 } }).sort({ stock: 1 }).limit(8).select("name slug stock images"),
+    Product.find({ active: true, price: { $gt: 0 }, stock: { $lte: 5 } }).sort({ stock: 1 }).limit(8).select("name slug stock images"),
     User.countDocuments({ role: "customer" }), User.countDocuments({ role: "customer", createdAt: { $gte: start } }),
     Review.countDocuments({ status: "pending" }), Order.countDocuments({ paymentStatus: "refund_due" }), Message.countDocuments({ handled: false }),
   ]);
@@ -92,10 +92,10 @@ admin.post("/upload", upload.array("images", 6), async (req, res) => {
 /* ── Products ── */
 const productBody = z.object({
   name: z.string().trim().min(2, "Enter a name.").max(120), slug, sku: z.string().trim().min(2, "Enter a SKU.").max(40),
-  category: z.string().min(1, "Choose a category."), collectionSlug: z.string().default(""), material: z.enum(["gold", "silver", "platinum"]),
+  category: z.string().min(1, "Choose a category."), collectionSlug: z.string().default(""), material: z.enum(["gold", "silver", "platinum", "other"]),
   purity: z.string().trim().min(1, "Enter the purity.").max(80), stone: z.string().trim().max(40).default("None"), stoneDetail: z.string().trim().max(200).default(""),
   weight: z.number().min(0).max(5000).default(0), dimensions: z.string().trim().max(200).default(""),
-  price: z.number().int("Use whole rupees.").min(1, "Enter a price.").max(100_000_000), mrp: z.number().int("Use whole rupees.").min(0).max(100_000_000).default(0),
+  price: z.number().int("Use whole rupees.").min(0).max(100_000_000), mrp: z.number().int("Use whole rupees.").min(0).max(100_000_000).default(0),
   blurb: z.string().trim().max(200).default(""), description: z.string().trim().max(4000).default(""), sizes: z.array(z.string().trim().min(1).max(20)).max(30).default([]),
   occasions: z.array(z.string().trim().toLowerCase().min(1).max(30)).max(20).default([]),
   images: z.array(z.object({ src: asset, small: asset.or(z.literal("")).default(""), alt: z.string().max(200).default("") })).max(10).default([]),
@@ -112,7 +112,7 @@ admin.get("/products", async (req, res) => {
   const where: Record<string, any> = {};
   if (req.query.q) where.$or = [{ name: rx(req.query.q) }, { sku: rx(req.query.q) }];
   if (req.query.category) where.category = String(req.query.category);
-  if (req.query.stock === "low") where.stock = { $lte: 5 };
+  if (req.query.stock === "low") Object.assign(where, { stock: { $lte: 5 }, price: { $gt: 0 } });
   const [items, total] = await Promise.all([Product.find(where).sort({ updatedAt: -1, _id: 1 }).skip((page - 1) * size).limit(size), Product.countDocuments(where)]);
   res.json({ items, total, page, pages: Math.max(1, Math.ceil(total / size)) });
 });
@@ -134,7 +134,7 @@ admin.put("/products/:id", async (req, res) => {
   res.json({ product });
 });
 admin.patch("/products/:id", async (req, res) => {
-  const b = parse(z.object({ stock: z.number().int().min(0).max(100000), price: z.number().int().min(1), mrp: z.number().int().min(0), active: z.boolean() }).partial(), req.body);
+  const b = parse(z.object({ stock: z.number().int().min(0).max(100000), price: z.number().int().min(0), mrp: z.number().int().min(0), active: z.boolean() }).partial(), req.body);
   const product = await Product.findById(idParam(req));
   if (!product) throw notFound("That product");
   product.set(b);

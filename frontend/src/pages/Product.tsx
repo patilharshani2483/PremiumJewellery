@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { BRAND } from "../config";
+import { isWhole } from "../config";
+import { policy } from "../content";
+import { askFor } from "../lib/enquire";
 import { api, ApiError, day, titled, type Card, type Detail, type DetailResponse } from "../lib/api";
-import { addToBag, say, useSite, useStore } from "../lib/store";
+import { addToBag, useSite, useStore } from "../lib/store";
 import { Err, Failed, Field, Icon, Meta, Modal, PageWaitBox, Price, ProductCard, Qty, SizePicker, Stars, useForm, WishButton } from "../ui/kit";
 import { NotFound } from "./NotFound";
 
@@ -34,8 +36,8 @@ function Gallery({ p }: { p: Detail }) {
       <div ref={main} className={`pg-main ${zoom && img ? "zoomed" : ""}`} onPointerMove={(e) => e.pointerType === "mouse" && move(e)} onPointerEnter={(e) => e.pointerType === "mouse" && setZoom(true)} onPointerLeave={() => setZoom(false)}>
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={String(view)} className="pg-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-            {img && <button type="button" className="pg-img" onClick={() => setBig(true)} aria-label="Open larger photo"><img src={img.src} alt={img.alt || p.name} width={1000} height={1250} fetchPriority="high" /></button>}
-            {view === "film" && <video src={p.video} poster={p.images[1]?.src} autoPlay muted loop playsInline controls aria-label={`${p.name} turning through a full circle`} />}
+            {img && <button type="button" className={`pg-img ${isWhole(img.src) ? "whole" : ""}`} style={isWhole(img.src) ? { backgroundImage: `linear-gradient(rgb(11 10 9 / 0.6), rgb(11 10 9 / 0.6)), url(${img.small})` } : undefined} onClick={() => setBig(true)} aria-label="Open larger photo"><img src={img.src} alt={img.alt || p.name} width={1000} height={1250} fetchPriority="high" /></button>}
+            {view === "film" && <video className={p.video.startsWith("/films/") ? "whole" : ""} src={p.video} poster={p.images[1]?.src} autoPlay muted loop playsInline controls aria-label={`${p.name} turning through a full circle`} />}
             {view === "3d" && p.design && <div className="pg-3d"><Suspense fallback={<PageWaitBox />}><Viewer design={p.design} zoom label={p.name} fallback={<img src={p.images[0].src} alt={p.name} />} /></Suspense><p>Drag to turn. Scroll or pinch to zoom.</p></div>}
           </motion.div>
         </AnimatePresence>
@@ -60,7 +62,7 @@ function Pincode() {
       <Icon name="truck" />
       <input className="input" name="pin" inputMode="numeric" maxLength={6} placeholder="Delivery pincode" aria-label="Delivery pincode" autoComplete="postal-code" aria-invalid={f.errors.pin ? true : undefined} />
       <button className="btn line slim" disabled={f.busy}>Check</button>
-      <div className="pin-out" aria-live="polite">{f.message && <p className="err">{f.message}</p>}{ok && <p style={{ color: ok.good ? "var(--good)" : "var(--bad)" }}>{ok.text}</p>}</div>
+      <div className="pin-out" aria-live="polite">{f.message && <p className="err">{f.message}</p>}{ok && <p style={{ color: ok.good ? "var(--color-gold-light)" : "var(--color-error)" }}>{ok.text}</p>}</div>
     </form>
   );
 }
@@ -86,7 +88,7 @@ function Reviews({ d }: { d: DetailResponse }) {
             <Field label="Headline (optional)" name="title" maxLength={80} />
             <Field label="Your review" as="textarea" name="body" error={f.errors.body} />
             {!Object.keys(f.errors).length && <Err>{f.message}</Err>}
-            <button className="btn" disabled={f.busy}>SEND REVIEW</button>
+            <button className="btn" disabled={f.busy}>Send review</button>
           </form>
         )}
       </div>
@@ -141,17 +143,16 @@ export default function Product() {
     }
     addToBag(p.id, size, qty, !now);
     if (now) nav("/checkout");
-    else say(`${p.name} is in your bag`);
   };
   const category = site?.categories.find((c) => c.slug === p.category)?.name ?? titled(p.category);
-  const specs: [string, string][] = [["Metal", p.purity], ["Stone", p.stoneDetail || p.stone], ["Approx. weight", p.weight ? `${p.weight} g` : ""], ["Measurements", p.dimensions], ["Collection", p.collectionName], ["Good for", p.occasions.map(titled).join(", ")], ["SKU", p.sku]];
+  const specs: [string, string][] = p.specs.length || p.typeName ? [["Type", p.typeName], ...p.specs.map((x): [string, string] => [x.label, x.value]), ["Approx. weight", p.weight ? `${p.weight} g` : ""], ["Measurements", p.dimensions], ["Product code", p.sku]] : [["Metal", p.purity], ["Stone", p.stoneDetail || p.stone], ["Approx. weight", p.weight ? `${p.weight} g` : ""], ["Measurements", p.dimensions], ["Collection", p.collectionName], ["Good for", p.occasions.map(titled).join(", ")], ["SKU", p.sku]];
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.sku, description: `${p.blurb} ${p.description}`, image: p.images.map((i) => new URL(i.src, location.origin).href), brand: { "@type": "Brand", name: "Rajani Jewels" }, material: p.purity,
-    offers: { "@type": "Offer", priceCurrency: "INR", price: p.price, availability: `https://schema.org/${p.stock ? "InStock" : "OutOfStock"}`, url: location.origin + location.pathname },
+    ...(p.price > 0 && { offers: { "@type": "Offer", priceCurrency: "INR", price: p.price, availability: `https://schema.org/${p.stock ? "InStock" : "OutOfStock"}`, url: location.origin + location.pathname } }),
   };
   return (
     <>
-      <Meta title={p.name} description={`${p.blurb} ${p.purity}. ${p.stoneDetail}.`} image={p.images[0]?.src} />
+      <Meta title={p.name} description={p.price ? `${p.blurb} ${p.purity}. ${p.stoneDetail}.` : p.description} image={p.images[0]?.src} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <nav className="wrap crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><Link to={`/shop/${p.category}`}>{category}</Link><span aria-current="page">{p.name}</span></nav>
       <div className="wrap pd">
@@ -159,19 +160,19 @@ export default function Product() {
         <div className="pd-info stack">
           {p.collectionName && <Link className="pd-col" to={`/collections/${p.collection}`}>{p.collectionName}</Link>}
           <h1>{p.name}</h1>
-          <p className="pd-blurb">{p.blurb}</p>
-          <div><Price price={p.price} mrp={p.mrp} size="1.65rem" /><p className="small muted">Includes GST</p></div>
+          {p.blurb !== p.name && <p className="pd-blurb">{p.blurb}</p>}
+          <div><Price price={p.price} mrp={p.mrp} size="1.65rem" />{p.price > 0 ? <p className="small muted">Includes GST</p> : <p className="small muted">Our team will share the price, weight and delivery details.</p>}</div>
           {p.reviewCount > 0 && <a href="#reviews" style={{ justifySelf: "start" }}><Stars value={p.rating} count={p.reviewCount} /></a>}
           <SizePicker sizes={p.sizes} value={size} onChange={(s) => { setSize(s); setNeed(false); }} category={p.category} />
           {p.sizes.length > 0 && <Link className="link small" to="/help#sizes" style={{ justifySelf: "start" }}>How to find your size</Link>}
           {need && <Err>Choose a size first.</Err>}
-          <div className="row"><Qty value={qty} onChange={setQty} max={p.stock || 1} label={p.name} /><span className="small">{p.stock === 0 ? "Sold out for now" : p.stock <= 5 ? `Only ${p.stock} left` : "In stock"}</span></div>
-          <div className="pd-buy" ref={buyRef}><button type="button" className="btn" disabled={!p.stock} onClick={() => buy(false)}>ADD TO BAG</button><button type="button" className="btn gold" disabled={!p.stock} onClick={() => buy(true)}>BUY NOW</button></div>
+          {p.price > 0 && <div className="row"><Qty value={qty} onChange={setQty} max={p.stock || 1} label={p.name} /><span className="small">{p.stock === 0 ? "Sold out for now" : p.stock <= 5 ? `Only ${p.stock} left` : "In stock"}</span></div>}
+          <div className="pd-buy" ref={buyRef}>{!p.price ? <><Link className="btn line" to={`/contact?subject=${encodeURIComponent(`Enquiry: ${p.name} (${p.sku})`)}`}>Send a message</Link><a className="btn" href={askFor(p, size)} target="_blank" rel="noreferrer">Enquire on WhatsApp</a></> : <><button type="button" className="btn line" disabled={!p.stock} onClick={() => buy(false)}>Add to bag</button><button type="button" className="btn" disabled={!p.stock} onClick={() => buy(true)}>Buy now</button></>}</div>
           <Pincode />
           <p className="pd-story">{p.description}</p>
           <div className="pd-more">
             <details open><summary>Specifications<Icon name="plus" /></summary><dl>{specs.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details>
-            <details><summary>Delivery and returns<Icon name="plus" /></summary><p>Sent insured, with tracking. Return it unworn within {BRAND.returnDays} days for a full refund. <Link className="link" to="/help#returns">How returns work</Link></p></details>
+            <details><summary>Delivery and returns<Icon name="plus" /></summary><p>Free delivery on all products across India, usually in 5–10 working days. {policy("refund-returns").sections[0].list!.slice(0, 2).join(". ")}. <Link className="link" to="/help#returns">How returns work</Link></p></details>
             <details><summary>Looking after it<Icon name="plus" /></summary><p>{p.stone === "Pearl" ? "Put pearls on last, after perfume. Wipe with a soft cloth and store them flat, away from harder stones." : "Keep it in its pouch, away from perfume and chlorine. Clean with warm water, a drop of mild soap and a soft brush."} <Link className="link" to="/help#care">Care guide</Link></p></details>
           </div>
         </div>
@@ -179,7 +180,7 @@ export default function Product() {
       <Reviews d={data} />
       {data.related.length > 0 && <section className="wrap page-end"><h2 className="h2">Sits well with</h2><div className="grid-products four">{data.related.slice(0, 4).map((r) => <ProductCard key={r.id} p={r} />)}</div></section>}
       <Recent skip={p.id} />
-      <div className={`sticky-buy ${stuck && p.stock ? "in" : ""}`} inert={!stuck}><img src={p.images[0]?.small} alt="" /><span><b>{p.name}</b><Price price={p.price} /></span><button type="button" className="btn slim" onClick={() => buy(false)}>Add to bag</button></div>
+      <div className={`sticky-buy ${stuck && (p.stock || !p.price) ? "in" : ""}`} inert={!stuck}><img src={p.images[0]?.small} alt="" /><span><b>{p.name}</b><Price price={p.price} /></span>{!p.price ? <a className="btn slim" href={askFor(p, size)} target="_blank" rel="noreferrer">Enquire</a> : <button type="button" className="btn slim" onClick={() => buy(false)}>Add to bag</button>}</div>
     </>
   );
 }

@@ -1,17 +1,22 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
-import { EDITS } from "../config";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { banner, EDITS, focusOf } from "../config";
 import { api, inr, titled, type Facet, type Listing } from "../lib/api";
 import { useSite } from "../lib/store";
 import { CardSkeletons, Drawer, Empty, Failed, Icon, Meta, ProductCard } from "../ui/kit";
 import { NotFound } from "./NotFound";
 
-const FILTERS = ["category", "collection", "material", "stone", "occasion"] as const;
+const FILTERS = ["category", "type", "collection", "material", "stone", "occasion"] as const;
 type Key = (typeof FILTERS)[number];
-const TITLES: Record<Key, string> = { category: "Category", collection: "Collection", material: "Metal", stone: "Stone", occasion: "Occasion" };
+const TITLES: Record<Key, string> = { category: "Category", type: "Type", collection: "Collection", material: "Metal", stone: "Stone", occasion: "Occasion" };
+const MOMENTS: Record<string, string> = { bridal: "Wedding & Bridal", party: "Party Wear", traditional: "Traditional & Festive", daily: "Daily & Office Wear" };
 const SORTS = [["featured", "Featured"], ["newest", "Newest"], ["price-asc", "Price, low to high"], ["price-desc", "Price, high to low"], ["rating", "Best rated"]] as const;
+
+/** 26 pieces with two of them four times the size fill eight even rows of four. */
+const PAGE = 26;
+const leads = (n: number) => (n >= 6 ? [0, ...(n >= 14 ? [9] : [])] : []);
 
 export default function Shop() {
   const { slug, collection } = useParams();
@@ -29,15 +34,16 @@ export default function Shop() {
   const locked = [...(edit?.locked ?? []), ...(slug && !edit ? ["category"] : []), ...(collection ? ["collection"] : [])];
   const params = new URLSearchParams({ ...(edit?.params ?? {}), ...(slug && !edit ? { category: slug } : {}), ...(collection ? { collection } : {}) });
   q.forEach((v, k) => { if (!locked.includes(k)) params.set(k, v); });
+  if (!params.has("limit")) params.set("limit", String(PAGE));
   const query = params.toString();
   const { data, error, refetch, isPlaceholderData } = useQuery({ queryKey: ["shop", query], queryFn: ({ signal }) => api<Listing>(`/products?${query}`, { signal }), placeholderData: keepPreviousData, enabled: !unknown });
 
   const text = q.get("q") ?? "";
-  const title = edit?.title ?? cat?.name ?? col?.name ?? (text ? `Results for “${text}”` : q.get("occasion") ? `${titled(q.get("occasion")!)} jewellery` : q.get("sale") ? "On offer" : "All jewellery");
+  const title = edit?.title ?? cat?.name ?? col?.name ?? (text ? `Results for “${text}”` : q.get("occasion") ? MOMENTS[q.get("occasion")!] ?? `${titled(q.get("occasion")!)} jewellery` : q.get("sale") ? "On offer" : "All jewellery");
   const intro = edit?.intro ?? cat?.tagline ?? col?.description ?? "";
-  const image = edit ? `/photos/${edit.image}.webp` : cat?.image ?? col?.image;
+  const image: string | undefined = edit ? `/photos/${edit.image}.webp` : banner(slug ?? "", cat?.image) ?? banner(collection ?? "", col?.image) ?? (slug || collection ? undefined : "/photos/dark-portrait.webp");
   const names: Record<string, string> = Object.fromEntries([...(site?.categories ?? []), ...(site?.collections ?? [])].map((c) => [c.slug, c.name]));
-  const name = (k: Key, v: string) => names[v] ?? (k === "material" ? { gold: "Gold", silver: "Silver", platinum: "Platinum" }[v] ?? v : v === "None" ? "No stone" : titled(v));
+  const name = (k: Key, v: string) => k === "type" ? data?.facets.type.find((t) => t.value === v)?.label ?? titled(v) : names[v] ?? (k === "material" ? { gold: "Gold", silver: "Silver", platinum: "Platinum", other: "Gold tone" }[v] ?? v : v === "None" ? "No stone" : titled(v));
 
   const change = (fn: (p: URLSearchParams) => void, keepPage = false) => {
     const p = new URLSearchParams(latest.current);
@@ -72,32 +78,32 @@ export default function Shop() {
   const filters = data && (
     <div className="filters">
       {FILTERS.filter((k) => !locked.includes(k) && data.facets[k].length > 1).map((k) => <Group key={k} title={TITLES[k]} items={data.facets[k]} chosen={values(k)} label={(v) => name(k, v)} onPick={(v) => toggle(k, v)} />)}
-      <PriceFilter key={`${min}-${max}`} min={min ?? ""} max={max ?? ""} range={data.facets.price} onSet={setPrice} />
-      <label className="check"><input type="checkbox" checked={q.get("sale") === "1"} onChange={(e) => change((p) => (e.target.checked ? p.set("sale", "1") : p.delete("sale")))} />Show only pieces on offer</label>
+      {data.facets.price.max > 0 && <><PriceFilter key={`${min}-${max}`} min={min ?? ""} max={max ?? ""} range={data.facets.price} onSet={setPrice} />
+      <label className="check"><input type="checkbox" checked={q.get("sale") === "1"} onChange={(e) => change((p) => (e.target.checked ? p.set("sale", "1") : p.delete("sale")))} />Show only pieces on offer</label></>}
     </div>
   );
   return (
     <>
       <Meta title={title} description={intro || `${title} from Rajani Jewels.`} image={image} noindex={Boolean(text)} />
-      <header className={`shop-head ${image ? "has-img" : ""}`}>
-        {image && <motion.img key={image} src={image} alt="" initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: [0.22, 0.8, 0.24, 1] }} />}
+      <header className="shop-head">
+        {image && <motion.img key={image} src={image} alt="" style={{ objectPosition: focusOf(image) }} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.8, ease: [0.22, 0.8, 0.24, 1] }} />}
         <div className="wrap"><h1>{title}</h1>{intro && <p>{intro}</p>}</div>
       </header>
       <div className="wrap shop page-end" ref={top}>
-        <aside className="shop-side" aria-label="Filters"><div className="row between"><h2>Refine</h2>{chips.length > 0 && <button type="button" className="link" onClick={clear}>Clear all</button>}</div>{filters}</aside>
+        {!edit && !collection && <nav className="shop-cats" aria-label="Categories"><Link to="/shop" className={slug ? "" : "on"}>All</Link>{site?.categories.map((c) => <Link key={c.slug} to={`/shop/${c.slug}`} className={slug === c.slug ? "on" : ""} aria-current={slug === c.slug ? "page" : undefined}>{c.name}</Link>)}</nav>}
         <div>
           <div className="shop-bar">
-            <p aria-live="polite" className="num">{data ? `${data.total} ${data.total === 1 ? "piece" : "pieces"}` : "Loading"}</p>
-            <button type="button" className="chip only-small" onClick={() => setOpen(true)}><Icon name="filter" />Filters{chips.length ? ` (${chips.length})` : ""}</button>
-            <label className="sort">Sort by <select value={q.get("sort") ?? edit?.params.sort ?? "featured"} onChange={(e) => change((p) => p.set("sort", e.target.value))}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+            <button type="button" className="chip" onClick={() => setOpen(true)}><Icon name="filter" />Filter{chips.length ? ` (${chips.length})` : ""}</button>
+            <p aria-live="polite" className="num muted">{data ? `${data.total} ${data.total === 1 ? "piece" : "pieces"}` : "Loading"}</p>
+            <label className="sort"><span>Sort by</span><select aria-label="Sort by" value={q.get("sort") ?? edit?.params.sort ?? "featured"} onChange={(e) => change((p) => p.set("sort", e.target.value))}>{SORTS.filter(([v]) => !v.startsWith("price") || (data?.facets.price.max ?? 0) > 0).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           </div>
           {chips.length > 0 && <ul className="row chosen">{chips.map(([l, off]) => <li key={l}><button type="button" className="chip on" onClick={off} aria-label={`Remove filter ${l}`}>{l}<Icon name="close" /></button></li>)}</ul>}
           {error ? <Failed error={error} retry={() => void refetch()} /> : data && !data.items.length ? (
             <div className="stack"><Empty title="Nothing fits all of that" text="Remove a filter or two, or try a different word." /><button type="button" className="btn" style={{ justifySelf: "center" }} onClick={() => setQ({})}>Clear everything</button></div>
           ) : (
-            <div className="grid-products" style={{ opacity: isPlaceholderData ? 0.5 : 1, transition: "opacity .25s" }}>
+            <div className={`grid-products ${data && leads(data.items.length).length ? "spread" : ""}`} style={{ opacity: isPlaceholderData ? 0.5 : 1, transition: "opacity .25s" }}>
               {data ? data.items.map((p, i) => (
-                <motion.div key={p.id} style={{ minWidth: 0 }} initial={{ opacity: 0, y: 34 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -40px" }} transition={{ duration: 0.6, delay: (i % 4) * 0.07, ease: [0.22, 0.8, 0.24, 1] }}><ProductCard p={p} eager={i < 4} /></motion.div>
+                <motion.div key={p.id} className={leads(data.items.length).includes(i) ? `feature ${i ? "right" : ""}` : ""} style={{ minWidth: 0 }} initial={{ opacity: 0.3, y: 34, rotateX: 8, transformPerspective: 1100 }} whileInView={{ opacity: 1, y: 0, rotateX: 0 }} viewport={{ once: true, margin: "0px 0px 12% 0px" }} transition={{ duration: 0.7, delay: (i % 4) * 0.05, ease: [0.22, 0.8, 0.24, 1] }}><ProductCard p={p} eager={i < 4} lead={leads(data.items.length).includes(i)} /></motion.div>
               )) : <CardSkeletons n={8} />}
             </div>
           )}

@@ -6,6 +6,7 @@ export interface LineInput { product: string; size: string; qty: number }
 export const card = (p: ProductT) => ({
   id: String(p._id), slug: p.slug, name: p.name, category: p.category, collection: p.collectionSlug, material: p.material, purity: p.purity, stone: p.stone,
   price: p.price, mrp: p.mrp, blurb: p.blurb, images: p.images.slice(0, 2), sizes: p.sizes, stock: p.stock, isNew: p.isNewArrival, best: p.isBestseller,
+  sku: p.sku, type: p.type ?? "", typeName: p.typeName ?? "", video: p.video,
   rating: p.rating, reviewCount: p.reviewCount, has3d: Boolean(p.design),
 });
 
@@ -34,12 +35,12 @@ export async function quote(lines: LineInput[], couponCode = "", userId?: unknow
     if (m) m.qty = Math.min(10, m.qty + l.qty);
     else merged.set(key, { ...l });
   }
-  const found = await Product.find({ _id: { $in: [...merged.values()].map((l) => l.product) }, active: true }).lean<ProductT[]>();
+  const found = await Product.find({ _id: { $in: [...merged.values()].map((l) => l.product) }, active: true, price: { $gt: 0 } }).lean<ProductT[]>();
   const byId = new Map(found.map((p) => [String(p._id), p]));
   const left = new Map(found.map((p) => [String(p._id), p.stock]));
   const items = [...merged.values()].flatMap((l) => {
     const p = byId.get(l.product);
-    if (!p || (p.sizes.length && !p.sizes.includes(l.size))) return [];
+    if (!p || !p.price || (p.sizes.length && !p.sizes.includes(l.size))) return [];
     const remaining = left.get(l.product)!;
     left.set(l.product, remaining - l.qty);
     return [{ product: card(p), size: p.sizes.length ? l.size : "", qty: l.qty, lineTotal: p.price * l.qty, available: remaining >= l.qty }];

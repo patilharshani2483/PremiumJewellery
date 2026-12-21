@@ -1,3 +1,4 @@
+import { flyToBag } from "../ui/fly";
 import { useQuery } from "@tanstack/react-query";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -60,7 +61,9 @@ export function addToBag(product: string, size: string, qty = 1, open = true) {
   const same = lines.find((l) => l.product === product && l.size === size);
   if (same) same.qty = Math.min(10, same.qty + qty);
   else lines.push({ product, size, qty });
-  s.set({ lines, bagOpen: open, quick: null });
+  const landed = flyToBag(); // measured before the quick view closes
+  s.set({ lines, quick: null });
+  if (open) void landed.then(() => get().set({ bagOpen: true }));
 }
 export function setQty(product: string, size: string, qty: number) {
   const s = get();

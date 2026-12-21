@@ -1,23 +1,25 @@
 /** Everything the business should confirm before launch lives here. Empty contact fields stay hidden on the site. */
 export const BRAND = {
-  email: "",
-  phone: "",
-  hours: "Monday to Saturday, 10 am to 7 pm IST",
-  address: "",
+  email: "sales@rajanijewels.com",
+  phone: "+91 85294 12560",
+  whatsapp: "918529412560",
+  hours: "",
+  address: "518, 5th Floor, Shashwat, Pipla Sheri, Mahidharpura, Surat – 395003, Gujarat, India",
+  map: "https://www.google.com/maps/search/?api=1&query=518%2C%205th%20Floor%2C%20Shashwat%2C%20Pipla%20Sheri%2C%20Mahidharpura%2C%20Surat%20395003",
   legalName: "Rajani Jewels",
-  returnDays: 15,
+  tagline: "Handcrafted Gold, Polki, Diamond & Gemstone Jewellery",
+  film: "https://www.youtube.com/watch?v=v4LtXgAx-pY",
   social: {
-    Instagram: "https://www.instagram.com/",
-    Facebook: "https://www.facebook.com/",
-    Pinterest: "https://www.pinterest.com/",
-    YouTube: "https://www.youtube.com/",
+    Instagram: "https://www.instagram.com/rajanijewels/",
+    Facebook: "https://www.facebook.com/Rajanijorwal28",
+    YouTube: "https://www.youtube.com/@rajanijorwal3843",
   },
 };
 
 export const ANNOUNCEMENTS = [
-  { text: "Free insured delivery on orders over ₹2,000", to: "/help#delivery" },
-  { text: "10% off your first order with WELCOME10", to: "/shop" },
-  { text: "Turn every piece in 3D before you choose it", to: "/shop/new-arrivals" },
+  { text: "Free delivery on all products across India", to: "/help#delivery" },
+  { text: "Handcrafted Gold, Polki, Diamond & Gemstone Jewellery", to: "/shop" },
+  { text: "Made in Surat, Crafted for the World", to: "/about" },
 ];
 
 export interface NavItem {
@@ -27,57 +29,73 @@ export interface NavItem {
   caption: string;
   groups: { title: string; links: [label: string, to: string][] }[];
 }
-const price = (base: string, steps: [string, string][]) => ({ title: "By price", links: steps.map(([l, q]) => [l, `${base}?${q}`] as [string, string]) });
+const kinds = (group: string, list: [string, string][]) => list.map(([l, t]) => [l, `/shop/${group}?type=${t}`] as [string, string]);
+const moments = (group: string) => ({ title: "By moment", links: [["Wedding & bridal", "bridal"], ["Party wear", "party"], ["Traditional & festive", "traditional"], ["Daily & office", "daily"]].map(([l, o]) => [l, `/shop/${group}?occasion=${o}`] as [string, string]) });
+const pic = (id: string) => `/catalogue/${id}-1-card.webp`;
 
 export const NAV: NavItem[] = [
-  { label: "New Arrivals", to: "/shop/new-arrivals", image: "/products/chatoyant-crest-pendant/1-s.webp", caption: "The Chatoyant Crest", groups: [
-    { title: "Just in", links: [["All new pieces", "/shop/new-arrivals"], ["New in rings", "/shop/new-arrivals?category=rings"], ["New in earrings", "/shop/new-arrivals?category=earrings"], ["New in bracelets", "/shop/new-arrivals?category=bracelets"]] },
-    { title: "Also loved", links: [["Bestsellers", "/shop/bestsellers"], ["On offer", "/shop?sale=1"]] }] },
-  { label: "Earrings", to: "/shop/earrings", image: "/photos/aa-ear-s.webp", caption: "Hoops, worn simply", groups: [
-    { title: "By style", links: [["Studs", "/shop/earrings?q=studs"], ["Hoops", "/shop/earrings?q=hoops"], ["Drops", "/shop/earrings?q=drop"], ["Jhumkas", "/shop/earrings?q=jhumka"]] },
-    { title: "By stone", links: [["Diamond", "/shop/earrings?stone=Diamond"], ["Pearl", "/shop/earrings?stone=Pearl"], ["Sapphire", "/shop/earrings?stone=Sapphire"], ["Ruby", "/shop/earrings?stone=Ruby"]] },
-    price("/shop/earrings", [["Under ₹10,000", "max=10000"], ["₹10,000 to ₹60,000", "min=10000&max=60000"], ["Over ₹60,000", "min=60000"]])] },
-  { label: "Rings", to: "/shop/rings", image: "/photos/rings-tray-s.webp", caption: "A tray of small decisions", groups: [
-    { title: "By style", links: [["Solitaires", "/shop/rings?q=solitaire"], ["Bands", "/shop/rings?q=band"], ["Cocktail", "/shop/rings?q=cocktail"], ["Signet", "/shop/rings?q=signet"]] },
-    { title: "By moment", links: [["Engagement", "/shop/rings?occasion=engagement"], ["Anniversary", "/shop/rings?occasion=anniversary"], ["Every day", "/shop/rings?occasion=everyday"]] },
-    price("/shop/rings", [["Under ₹30,000", "max=30000"], ["₹30,000 to ₹70,000", "min=30000&max=70000"], ["Over ₹70,000", "min=70000"]])] },
-  { label: "Necklaces", to: "/shop/necklaces", image: "/photos/layered-chains-s.webp", caption: "Layer two, or wear one", groups: [
-    { title: "By style", links: [["Strands", "/shop/necklaces?q=strand"], ["Rivière", "/shop/necklaces?q=rivi"], ["Station chains", "/shop/necklaces?q=station"], ["Bridal", "/shop/necklaces?occasion=wedding"]] },
-    { title: "By stone", links: [["Emerald", "/shop/necklaces?stone=Emerald"], ["Pearl", "/shop/necklaces?stone=Pearl"], ["Diamond", "/shop/necklaces?stone=Diamond"]] }] },
-  { label: "Pendants", to: "/shop/pendants", image: "/photos/pendant-linen-s.webp", caption: "Light at the collarbone", groups: [
-    { title: "By motif", links: [["The crest", "/shop/pendants?q=crest"], ["Hearts", "/shop/pendants?q=heart"], ["Evil eye", "/shop/pendants?q=nazar"], ["Flowers", "/shop/pendants?collection=jaipur-garden"]] },
-    price("/shop/pendants", [["Under ₹10,000", "max=10000"], ["₹10,000 to ₹30,000", "min=10000&max=30000"], ["Over ₹30,000", "min=30000"]])] },
-  { label: "Bracelets", to: "/shop/bracelets", image: "/photos/hands-s.webp", caption: "Fine chains, bare wrists", groups: [
-    { title: "By style", links: [["Tennis", "/shop/bracelets?q=tennis"], ["Cuffs", "/shop/bracelets?q=cuff"], ["Charm", "/shop/bracelets?q=charm"], ["Pearl", "/shop/bracelets?stone=Pearl"]] },
-    price("/shop/bracelets", [["Under ₹10,000", "max=10000"], ["Over ₹10,000", "min=10000"]])] },
-  { label: "Bangles", to: "/shop/bangles", image: "/photos/bangles-yellow-s.webp", caption: "Stacked without rules", groups: [
-    { title: "By style", links: [["Kadas", "/shop/bangles?q=kada"], ["Sets", "/shop/bangles?q=set"], ["Twists", "/shop/bangles?q=twist"], ["Plain gold", "/shop/bangles?stone=None&material=gold"]] },
-    { title: "By moment", links: [["Wedding", "/shop/bangles?occasion=wedding"], ["Every day", "/shop/bangles?occasion=everyday"]] }] },
-  { label: "Diamond Jewellery", to: "/shop/diamond-jewellery", image: "/photos/halo-dark-s.webp", caption: "Bright in low light", groups: [
-    { title: "In diamonds", links: [["Rings", "/shop/diamond-jewellery?category=rings"], ["Earrings", "/shop/diamond-jewellery?category=earrings"], ["Necklaces", "/shop/diamond-jewellery?category=necklaces"], ["Bracelets", "/shop/diamond-jewellery?category=bracelets"]] },
-    price("/shop/diamond-jewellery", [["Under ₹50,000", "max=50000"], ["₹50,000 to ₹1,00,000", "min=50000&max=100000"], ["Over ₹1,00,000", "min=100000"]])] },
-  { label: "Gold Jewellery", to: "/shop/gold-jewellery", image: "/photos/temple-gold-s.webp", caption: "Shapes from temple gold", groups: [
-    { title: "In gold", links: [["Rings", "/shop/gold-jewellery?category=rings"], ["Earrings", "/shop/gold-jewellery?category=earrings"], ["Necklaces", "/shop/gold-jewellery?category=necklaces"], ["Bangles", "/shop/gold-jewellery?category=bangles"]] },
-    { title: "By purity", links: [["22K", "/shop/gold-jewellery?q=22K"], ["18K", "/shop/gold-jewellery?q=18K"], ["14K", "/shop/gold-jewellery?q=14K"]] }] },
-  { label: "Silver Jewellery", to: "/shop/silver-jewellery", image: "/photos/layers-s.webp", caption: "For every ordinary day", groups: [
-    { title: "In silver", links: [["Earrings", "/shop/silver-jewellery?category=earrings"], ["Pendants", "/shop/silver-jewellery?category=pendants"], ["Bracelets", "/shop/silver-jewellery?category=bracelets"], ["Bangles", "/shop/silver-jewellery?category=bangles"]] },
-    price("/shop/silver-jewellery", [["Under ₹5,000", "max=5000"], ["Over ₹5,000", "min=5000"]])] },
-  { label: "Collections", to: "/collections", image: "/photos/medallion-s.webp", caption: "Chatoyance, the house signature", groups: [
-    { title: "The collections", links: [["Chatoyance", "/collections/chatoyance"], ["First Light", "/collections/first-light"], ["Velvet Hour", "/collections/velvet-hour"]] },
-    { title: "More to see", links: [["Monsoon Pearl", "/collections/monsoon-pearl"], ["Utsav", "/collections/utsav"], ["Jaipur Garden", "/collections/jaipur-garden"]] }] },
-  { label: "Gifting", to: "/shop/gifting", image: "/photos/ring-box-s.webp", caption: "With a handwritten note", groups: [
-    { title: "By moment", links: [["Wedding", "/shop?occasion=wedding"], ["Anniversary", "/shop?occasion=anniversary"], ["Engagement", "/shop?occasion=engagement"], ["Festive", "/shop?occasion=festive"]] },
-    price("/shop/gifting", [["Under ₹5,000", "max=5000"], ["₹5,000 to ₹15,000", "min=5000&max=15000"], ["Over ₹15,000", "min=15000"]])] },
+  { label: "New Arrivals", to: "/shop/new-arrivals", image: pic("31070"), caption: "", groups: [
+    { title: "Just in", links: [["All new pieces", "/shop/new-arrivals"], ["New rings", "/shop/new-arrivals?category=rings-nose"], ["New earrings", "/shop/new-arrivals?category=earrings"]] },
+    { title: "Also see", links: [["Designs in motion", "/gallery"], ["Everything", "/shop"]] }] },
+  { label: "Necklaces", to: "/shop/necklace-set", image: pic("30401"), caption: "", groups: [
+    { title: "By type", links: kinds("necklace-set", [["Necklaces", "necklace"], ["Polki sets", "polki-set"], ["Pendants", "pendant"], ["Pendant sets", "pendant-set"]]) },
+    { title: "Also here", links: kinds("necklace-set", [["Mangalsutra", "mangalsutra"], ["Pearl jewellery", "pearl-jewellery"], ["Gemstone jewellery", "gemstone-jewellery"]]) }, moments("necklace-set")] },
+  { label: "Bangles", to: "/shop/bangle-bracelet", image: pic("29948"), caption: "", groups: [
+    { title: "By type", links: kinds("bangle-bracelet", [["Bangles", "bangle"], ["Bracelets", "bracelet"], ["Bajubandh", "bajubandh"]]) }, moments("bangle-bracelet")] },
+  { label: "Earrings", to: "/shop/earrings", image: pic("30091"), caption: "", groups: [
+    { title: "By type", links: kinds("earrings", [["Earrings", "earrings"], ["Jhumka", "jhumka"]]) }, moments("earrings")] },
+  { label: "Rings", to: "/shop/rings-nose", image: pic("31062"), caption: "", groups: [
+    { title: "By type", links: kinds("rings-nose", [["Women's rings", "womens-ring"], ["Nath", "nath"], ["Nose pins", "nose-pin"]]) }, moments("rings-nose")] },
+  { label: "Bridal", to: "/shop/traditional-bridal", image: pic("30440"), caption: "", groups: [
+    { title: "By type", links: kinds("traditional-bridal", [["Tika", "tika"], ["Sarpech", "sarpech"], ["Temple jewellery", "temple-jewellery"], ["Rajasthani jewellery", "rajasthani-jewellery"]]) },
+    { title: "Also here", links: kinds("traditional-bridal", [["Anklets", "anklet"], ["Hip hop jewellery", "hip-hop-jewellery"], ["Watch gold", "watch-gold"]]) },
+    { title: "For the big day", links: [["All bridal pieces", "/shop?occasion=bridal"], ["Polki", "/collections/polki-jewellery"]] }] },
+  { label: "Men's Jewellery", to: "/shop/mens", image: pic("30038"), caption: "", groups: [
+    { title: "By type", links: kinds("mens", [["Men's rings", "mens-ring"], ["Men's bracelets", "mens-bracelet"], ["Brooches", "brooch"], ["Cufflinks", "cuff-button"]]) }, moments("mens")] },
+  { label: "Party Wear", to: "/collections/party-wear", image: pic("30386"), caption: "", groups: [
+    { title: "Made to sparkle", links: ([["Necklaces", "necklace"], ["Pendant sets", "pendant-set"], ["Earrings", "earrings"], ["Rings", "womens-ring"], ["Bracelets", "bracelet"]] as const).map(([l, t]) => [l, `/shop?occasion=party&type=${t}`] as [string, string]) },
+    { title: "See them all", links: [["The party wear book", "/collections/party-wear"], ["Every party piece", "/shop?occasion=party"]] }] },
+  { label: "Collections", to: "/collections", image: pic("30395"), caption: "", groups: [
+    { title: "The collections", links: [["Polki", "/collections/polki-jewellery"], ["Diamond", "/collections/diamond-jewellery"], ["Gemstone", "/collections/gemstone-jewellery"], ["Gold", "/collections/gold-jewellery"]] },
+    { title: "More to see", links: [["Party wear", "/collections/party-wear"], ["Designs in motion", "/gallery"], ["Custom design", "/contact?subject=Custom%20design"]] }] },
+];
+
+const pick = (label: string) => NAV.find((n) => n.label === label)!;
+/** The bar across the top on wide screens. The menu on small screens lists everything in NAV. */
+export const MAIN_NAV: NavItem[] = [
+  { label: "Jewellery", to: "/shop", image: pic("30236"), caption: "", groups: [
+    { title: "By category", links: [["Necklace & set", "/shop/necklace-set"], ["Bangle & bracelet", "/shop/bangle-bracelet"], ["Earrings", "/shop/earrings"], ["Rings & nose", "/shop/rings-nose"], ["Traditional & bridal", "/shop/traditional-bridal"], ["Men's jewellery", "/shop/mens"]] },
+    { title: "By craft", links: [["Diamond", "/shop/diamond-jewellery"], ["Gold", "/shop/gold-jewellery"], ["Gemstone", "/shop/gemstone-jewellery"], ["Polki", "/collections/polki-jewellery"]] },
+    { title: "To begin with", links: [["Everything", "/shop"], ["Designs in motion", "/gallery"], ["Custom design", "/contact?subject=Custom%20design"]] }] },
+  ...["New Arrivals", "Party Wear", "Necklaces", "Earrings", "Rings", "Bridal", "Collections"].map(pick),
 ];
 
 /** Special listing pages that are filters rather than categories. */
 export const EDITS: Record<string, { title: string; intro: string; params: Record<string, string>; locked: string[]; image: string }> = {
-  "new-arrivals": { title: "New Arrivals", intro: "The latest pieces from the Rajani Jewels atelier.", params: { new: "1", sort: "newest" }, locked: [], image: "tray" },
-  bestsellers: { title: "Bestsellers", intro: "What our customers come back for.", params: { best: "1" }, locked: [], image: "stones" },
-  "diamond-jewellery": { title: "Diamond Jewellery", intro: "Lab-grown brilliants, set so light can reach them.", params: { stone: "Diamond" }, locked: ["stone"], image: "halo-dark" },
-  "gold-jewellery": { title: "Gold Jewellery", intro: "Fourteen, eighteen and twenty-two karat.", params: { material: "gold" }, locked: ["material"], image: "bands" },
-  "silver-jewellery": { title: "Silver Jewellery", intro: "Sterling silver, plain or plated, for wearing often.", params: { material: "silver" }, locked: ["material"], image: "layers" },
-  gifting: { title: "Gifting", intro: "Pieces that need no explanation when the box opens.", params: { occasion: "gifting" }, locked: ["occasion"], image: "ring-box" },
+  "new-arrivals": { title: "New Arrivals", intro: "The newest pieces from the karigars of Rajani Jewels.", params: { new: "1", sort: "newest" }, locked: [], image: "shadow-hoops" },
+  bestsellers: { title: "Bestsellers", intro: "What our customers come back for.", params: { best: "1" }, locked: [], image: "chain-black" },
+  "diamond-jewellery": { title: "Diamond Jewellery", intro: "Certified brilliant-cut diamonds in classic, bridal, and contemporary designs.", params: { stone: "Diamond" }, locked: ["stone"], image: "halo-dark" },
+  "gold-jewellery": { title: "Gold Jewellery", intro: "BIS hallmarked gold jewellery designed for weddings, gifting, and daily elegance.", params: { material: "gold" }, locked: ["material"], image: "bands" },
+  "gemstone-jewellery": { title: "Gemstone Jewellery", intro: "Natural rubies, emeralds, sapphires, pearls, and more, selected for beauty and character.", params: { stone: "Gemstone,Emerald,Pearl" }, locked: ["stone"], image: "sapphire-drops" },
 };
 
 export const STATES = ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"];
+
+/** Editorial pictures are shown in two frames only: upright 4:5 and landscape 3:2. These photographs are landscape. */
+const LANDSCAPE = /\/(bands|book-rings|dark-portrait|flower-studs|halo-dark|pearl-box|red-lip|ring-box|rose-bracelet|temple-gold)(-s)?\.webp/;
+export const frameOf = (src: string) => (LANDSCAPE.test(src) ? "wide" : "tall");
+/** Where the jewellery sits in a photograph, so no crop cuts it off. */
+const FOCUS: Record<string, string> = { "30038": "70% 60%", "30437": "62% 62%", "30401": "52% 40%", "30281": "50% 60%", "30200": "50% 55%", "aa-ear": "60% 22%", saree: "50% 9%", "chain-black": "50% 38%", magazine: "70% 45%", "halo-dark": "48% 50%", "flower-studs": "66% 50%", "bangles-yellow": "60% 62%", bride: "50% 12%", hands: "50% 45%", "layered-chains": "50% 100%", layers: "50% 70%", "neck-diamond": "60% 25%", "pendant-linen": "50% 45%", "sapphire-drops": "45% 50%", "shadow-hoops": "50% 92%", "pearl-box": "70% 50%", "temple-gold": "40% 50%", "rings-tray": "50% 30%" };
+export const focusOf = (src: string) => FOCUS[src.match(/\/photos\/([\w-]+?)(-s)?\.webp$/)?.[1] ?? src.match(/\/catalogue\/(\d+)-/)?.[1] ?? ""];
+
+/** Site photographs have an 800px version beside them; pictures uploaded in the admin area do not. */
+export const small = (src: string) => (/^\/photos\/[\w-]+\.webp$/.test(src) ? src.replace(".webp", "-s.webp") : src);
+/** The strongest photograph for each category. A picture uploaded in the admin area takes its place. */
+const FACES: Record<string, string> = { earrings: "shadow-hoops", rings: "halo-dark", necklaces: "medallion", pendants: "layered-chains", bracelets: "magazine", bangles: "bangles-yellow", chatoyance: "chain-black", "monsoon-pearl": "pearl-box", "velvet-hour": "sapphire-drops", "first-light": "neck-diamond", "jaipur-garden": "rose-bracelet", utsav: "saree" };
+export const face = (slug: string, image: string) => (image.startsWith("/photos/") && FACES[slug] ? `/photos/${FACES[slug]}.webp` : image);
+/** The wide photograph behind the title of a category or collection. Product photographs are too small to fill a screen. */
+const BANNERS: Record<string, string> = { "necklace-set": "medallion", "bangle-bracelet": "bangles-yellow", earrings: "aa-ear", "rings-nose": "halo-dark", "traditional-bridal": "temple-gold", mens: "chain-black", "polki-jewellery": "temple-gold", "diamond-jewellery": "halo-dark", "gemstone-jewellery": "sapphire-drops", "gold-jewellery": "bands" };
+export const banner = (slug: string, image?: string) => (image?.startsWith("/catalogue/") && BANNERS[slug] ? `/photos/${BANNERS[slug]}.webp` : image);
+/** Whole catalogue photographs have a softened 4:5 copy; films have a light silent one. */
+export const isWhole = (src = "") => src.startsWith("/catalogue/");
+export const lightFilm = (src: string) => (src.startsWith("/films/") ? src.replace(".mp4", "-s.mp4") : src);

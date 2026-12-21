@@ -9,3 +9,4 @@ backend/.data
 backend/.outbox
 .shoot
 .vercel
+/*.zip

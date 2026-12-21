@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export type LightSet = "studio" | "stage" | "fire";
+export type LightSet = "studio" | "stage" | "fire" | "night";
 type Box = [u: number, v: number, w: number, h: number, strength: number, tint?: [number, number, number], soft?: number];
 
 /** A photographer's light set-up drawn straight into an equirectangular HDR buffer: no HDR files to download. */
@@ -24,6 +24,16 @@ const SETS: Record<LightSet, { top: number; horizon: number; floor: number; tint
       return [u, v, lamp ? 0.012 + (i % 4) * 0.008 : 0.03, lamp ? 0.02 + (i % 5) * 0.012 : 0.05, lamp ? 2.2 + (i % 6) * 1.1 : -0.55, [1, 1, 1], 0.004];
     }),
   },
+  // the same lamps in a darkened room: for stones photographed on black, where half the facets should go quiet
+  night: {
+    top: 0.5, horizon: 0.34, floor: 0.16, tint: [1, 0.985, 0.96],
+    boxes: Array.from({ length: 54 }, (_, i): Box => {
+      const u = (i * 0.618034) % 1;
+      const v = 0.05 + 0.86 * ((i * 0.7548777) % 1);
+      const lamp = i % 3 !== 0;
+      return [u, v, lamp ? 0.014 + (i % 4) * 0.009 : 0.035, lamp ? 0.022 + (i % 5) * 0.013 : 0.055, lamp ? 2.4 + (i % 6) * 1.2 : -0.3, [1, 1, 1], 0.004];
+    }),
+  },
   stage: {
     top: 0.1, horizon: 0.07, floor: 0.05, tint: [1, 0.72, 0.66],
     boxes: [
@@ -45,24 +55,33 @@ export function lightingMap(name: LightSet = "studio") {
   const data = new Uint16Array(W * Hh * 4);
   const half = THREE.DataUtils.toHalfFloat;
   const edge = (d: number, r: number, s: number) => 1 - THREE.MathUtils.smoothstep(d, r - s, r + s);
+  const least = name === "stage" ? 0.02 : name === "night" ? 0.05 : 0.12;
+  const px = new Float32Array(W * Hh * 3);
   for (let y = 0; y < Hh; y++) {
     const v = y / (Hh - 1); // 0 = zenith
     const base = v < 0.5 ? THREE.MathUtils.lerp(set.top, set.horizon, v * 2) : THREE.MathUtils.lerp(set.horizon, set.floor, (v - 0.5) * 2);
-    for (let x = 0; x < W; x++) {
-      const u = x / W;
-      const c = set.tint.map((t) => t * base);
-      for (const [bu, bv, w, h, s, tint = [1, 1, 1], soft = 0.008] of set.boxes) {
-        let du = Math.abs(u - bu);
+    for (let x = 0; x < W; x++) for (let i = 0; i < 3; i++) px[(y * W + x) * 3 + i] = Math.max(least, set.tint[i] * base);
+  }
+  // each lamp touches only the pixels under it, so only those are visited
+  for (const [bu, bv, w, h, s, tint = [1, 1, 1], soft = 0.008] of set.boxes) {
+    const x0 = Math.floor((bu - w - soft) * W), x1 = Math.min(x0 + W - 1, Math.ceil((bu + w + soft) * W));
+    const y0 = Math.max(0, Math.floor((bv - h - soft) * (Hh - 1))), y1 = Math.min(Hh - 1, Math.ceil((bv + h + soft) * (Hh - 1)));
+    for (let y = y0; y <= y1; y++) {
+      const ky = edge(Math.abs(y / (Hh - 1) - bv), h, soft);
+      if (!ky) continue;
+      for (let xx = x0; xx <= x1; xx++) {
+        const x = (xx + W) % W;
+        let du = Math.abs(x / W - bu);
         du = Math.min(du, 1 - du);
-        const k = edge(du, w, soft) * edge(Math.abs(v - bv), h, soft) * (s > 0 ? 0.75 + 0.25 * Math.cos((du / w) * 1.5) : 1);
-        for (let i = 0; i < 3; i++) c[i] = Math.max(name === "stage" ? 0.02 : 0.12, c[i] + k * s * tint[i]);
+        const k = edge(du, w, soft) * ky * (s > 0 ? 0.75 + 0.25 * Math.cos((du / w) * 1.5) : 1);
+        for (let i = 0; i < 3; i++) { const q = (y * W + x) * 3 + i; px[q] = Math.max(least, px[q] + k * s * tint[i]); }
       }
-      const i = ((Hh - 1 - y) * W + x) * 4;
-      data[i] = half(c[0]);
-      data[i + 1] = half(c[1]);
-      data[i + 2] = half(c[2]);
-      data[i + 3] = half(1);
     }
+  }
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+    const i = ((Hh - 1 - y) * W + x) * 4, q = (y * W + x) * 3;
+    for (let c = 0; c < 3; c++) data[i + c] = half(px[q + c]);
+    data[i + 3] = half(1);
   }
   const tex = new THREE.DataTexture(data, W, Hh, THREE.RGBAFormat, THREE.HalfFloatType);
   tex.mapping = THREE.EquirectangularReflectionMapping;

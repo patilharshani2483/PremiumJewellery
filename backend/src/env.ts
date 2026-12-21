@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const e = process.env;
+// Values pasted into a hosting dashboard often carry stray spaces, line breaks or quotes.
+for (const k of ["MONGODB_URI", "JWT_SECRET", "SITE_URL", "ADMIN_EMAIL"]) if (e[k]) e[k] = e[k]!.trim().replace(/^(["'])(.*)\1$/s, "$2").trim();
 // Vercel knows its own address, so SITE_URL is only needed there for a custom domain.
 if (!e.SITE_URL && e.VERCEL_PROJECT_PRODUCTION_URL) e.SITE_URL = `https://${e.VERCEL_PROJECT_PRODUCTION_URL}`;
 export const isProd = e.NODE_ENV === "production";

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Bench, TAU, UP, V, type PartKind, type Piece } from "./bench";
 import { cutRadius, type Cut } from "./gems";
+import { buildParty, type PARTY_FORMS } from "./party";
 
 export type Metal = "yellow" | "rose" | "white";
 export type Stone = "diamond" | "ruby" | "emerald" | "sapphire" | "morganite" | "champagne" | "pearl" | "none";
@@ -10,7 +11,8 @@ export type Form =
   | "tennis-necklace" | "pearl-strand" | "station-necklace" | "link-necklace" | "bridal-necklace"
   | "solitaire-pendant" | "halo-pendant" | "cat-pendant" | "eye-pendant" | "flower-pendant" | "pearl-pendant"
   | "tennis-bracelet" | "chain-bracelet" | "pearl-bracelet" | "cuff" | "flower-bracelet"
-  | "bangle" | "pave-bangle" | "twist-bangle" | "kada" | "bangle-set";
+  | "bangle" | "pave-bangle" | "twist-bangle" | "kada" | "bangle-set"
+  | (typeof PARTY_FORMS)[number];
 
 export interface Design {
   form: Form;
@@ -131,6 +133,7 @@ export function buildPiece(design: Design): Piece {
   const flat = (p: THREE.Vector3, fn: () => void) => b.facing(p, fn);
   const back = (y: number) => b.wire(V(0, -0.15, 0), V(0, y, 0), 0.028);
 
+  if (buildParty(b, design)) return b.finish();
   switch (design.form) {
     /* ───── Rings (stand in XY, stone at the top) ───── */
     case "solitaire":
@@ -402,7 +405,7 @@ export function buildPiece(design: Design): Piece {
   return b.finish();
 }
 
-const RINGS = new Set<Form>(["solitaire", "halo", "eternity", "trilogy", "flower-ring", "cat-ring", "toi-et-moi", "twist-band"]);
+const RINGS = new Set<Form>(["solitaire", "halo", "eternity", "trilogy", "flower-ring", "cat-ring", "toi-et-moi", "twist-band", "cocktail"]);
 /** How a piece wants to be displayed. */
 export function pose(form: Form): "ring" | "face" | "lying" {
   if (RINGS.has(form)) return "ring";

@@ -1,20 +1,17 @@
-import { Link } from "react-router-dom";
 import { useSite } from "../lib/store";
+import { Decks } from "../ui/Decks";
 import { Failed, Meta } from "../ui/kit";
+import { Lines } from "../ui/reveal";
+
+const PARTY = { slug: "party-wear", name: "Party Wear", tagline: "Made to sparkle", description: "Made to sparkle: necklaces, sets, earrings, bangles and bracelets.", image: "/catalogue/30383-1.jpeg", tone: "" };
 
 export default function Collections() {
   const { data, error, refetch } = useSite();
   return (
-    <div className="wrap">
-      <Meta title="Collections" description="Six Rajani Jewels collections, from the cat's-eye signature to heirlooms for celebration." />
-      <header className="page-head"><h1>The collections</h1></header>
-      {error ? <Failed error={error} retry={() => void refetch()} /> : (
-        <div className="colls">
-          {(data?.collections ?? []).map((c) => (
-            <Link key={c.slug} to={`/collections/${c.slug}`} className="coll"><span className="coll-img"><img src={c.image} alt="" loading="lazy" /></span><h2>{c.name}</h2><p>{c.description}</p></Link>
-          ))}
-        </div>
-      )}
-    </div>
+    <>
+      <Meta title="Collections" description="Polki, diamond, gemstone and gold jewellery by Rajani Jewels, and party wear made to sparkle." />
+      <header className="wrap page-head"><Lines as="h1" now lines={[<>The <em className="gold">collections</em></>]} /></header>
+      {error ? <div className="wrap"><Failed error={error} retry={() => void refetch()} /></div> : <Decks shown={data ? [...data.collections, PARTY] : []} />}
+    </>
   );
 }

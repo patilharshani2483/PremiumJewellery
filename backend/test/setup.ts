@@ -48,7 +48,7 @@ before(async () => {
   M = await import("../src/models.ts");
   lib = await import("../src/lib/orders.ts");
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
-  await (await import("../src/seed/seed.ts")).seed({ samples: true });
+  await (await import("../src/seed/seed.ts")).seed({ samples: true, demo: true });
   app = (await import("../src/app.ts")).createApp();
 });
 after(async () => {

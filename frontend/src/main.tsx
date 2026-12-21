@@ -1,13 +1,11 @@
-import "@fontsource-variable/bodoni-moda/opsz.css";
-import "@fontsource-variable/bodoni-moda/opsz-italic.css";
-import "@fontsource-variable/jost/index.css";
-import "@fontsource/italiana/index.css";
-import "@fontsource/pinyon-script/index.css";
+import "@fontsource-variable/cormorant-garamond/wght.css";
+import "@fontsource-variable/manrope/wght.css";
 import "./styles/base.css";
+import "./styles/gallery.css";
 import "./styles/chrome.css";
 import "./styles/pages.css";
-import "./styles/motion.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
 import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
@@ -20,6 +18,8 @@ import { Crash, NotFound } from "./pages/NotFound";
 const Shop = lazy(() => import("./pages/Shop"));
 const Product = lazy(() => import("./pages/Product"));
 const Collections = lazy(() => import("./pages/Collections"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const PartyWear = lazy(() => import("./pages/PartyWear"));
 const Bag = lazy(() => import("./pages/Bag"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
@@ -38,6 +38,8 @@ const router = createBrowserRouter([
       { path: "/", element: <Home /> },
       { path: "/shop/:slug?", element: <Shop /> },
       { path: "/collections", element: <Collections /> },
+      { path: "/gallery", element: <Gallery /> },
+      { path: "/collections/party-wear", element: <PartyWear /> },
       { path: "/collections/:collection", element: <Shop /> },
       { path: "/product/:slug", element: <Product /> },
       { path: "/bag", element: <Bag /> }, { path: "/checkout", element: <Checkout /> }, { path: "/wishlist", element: <Wishlist /> },
@@ -50,4 +52,4 @@ const router = createBrowserRouter([
   { path: "/admin/*", element: <Admin />, errorElement: <Crash /> },
 ]);
 void boot();
-createRoot(document.getElementById("root")!).render(<StrictMode><QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider></StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode><QueryClientProvider client={client}><MotionConfig reducedMotion="user"><RouterProvider router={router} /></MotionConfig></QueryClientProvider></StrictMode>);

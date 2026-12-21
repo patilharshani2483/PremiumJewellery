@@ -68,7 +68,7 @@
       ]
     },
     {
-      "source": "/(art|film|photos|products)/(.*)",
+      "source": "/(art|catalogue|films|light|photos|products|site|turning)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

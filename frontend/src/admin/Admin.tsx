@@ -5,7 +5,7 @@ import { Toasts } from "../layout/Shell";
 import { api, day, inr, titled, type Img, type OrderT } from "../lib/api";
 import { oops, say, signOut, useStore } from "../lib/store";
 import { Err, Failed, Field, Icon, Meta, Modal, PageWaitBox, Stars, Status, STATUS, useForm } from "../ui/kit";
-import { Crest, GoldDefs } from "../ui/Logo";
+import { Crest } from "../ui/Logo";
 import { Bars, SalesLine } from "./Chart";
 import "../styles/admin.css";
 
@@ -23,7 +23,6 @@ export default function Admin() {
   return (
     <div className="adm">
       <Meta title="Admin" noindex />
-      <GoldDefs />
       <aside className={open ? "open" : ""}>
         <div className="adm-brand"><Link to="/admin"><Crest />Rajani Jewels</Link><button type="button" className="icon-btn" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? "close" : "menu"} /></button></div>
         <nav aria-label="Admin">{MENU.map(([to, l]) => <NavLink key={to} end={!to} to={`/admin/${to}`}>{l}</NavLink>)}<Link to="/">View the shop</Link><button type="button" onClick={() => void signOut().then(() => nav("/"), oops)}>Sign out</button></nav>
@@ -114,7 +113,7 @@ const toNum = (v: unknown) => Number(String(v ?? "").replace(/[,\s₹]/g, "")) |
 
 /* ── Overview ── */
 interface Stats { days: number; revenue: number; orders: number; prevRevenue: number; prevOrders: number; customers: number; newCustomers: number; pendingReviews: number; refunds: number; openMessages: number; razorpay: boolean; series: { date: string; revenue: number; orders: number }[]; byCategory: { category: string; revenue: number }[]; top: { id: string; name: string; image: string; units: number; revenue: number }[]; byStatus: Record<string, number>; lowStock: { _id: string; name: string; stock: number; images: Img[] }[] }
-const Delta = ({ now, was, days }: { now: number; was: number; days: number }) => was ? <span style={{ color: now >= was ? "var(--good)" : "var(--bad)" }}>{now >= was ? "Up" : "Down"} {Math.abs(Math.round(((now - was) / was) * 100))}% on the previous {days} days</span> : <span className="muted">No sales in the previous {days} days</span>;
+const Delta = ({ now, was, days }: { now: number; was: number; days: number }) => was ? <span style={{ color: now >= was ? "var(--color-gold-light)" : "var(--color-error)" }}>{now >= was ? "Up" : "Down"} {Math.abs(Math.round(((now - was) / was) * 100))}% on the previous {days} days</span> : <span className="muted">No sales in the previous {days} days</span>;
 function Overview() {
   const { get, put } = useList();
   const days = get("days") || "30";
@@ -213,9 +212,9 @@ function Products() {
     <>
       <Head title="Products"><Search value={get("q")} onChange={(v) => put("q", v)} label="Name or SKU" /><select className="input" aria-label="Category" value={get("category")} onChange={(e) => put("category", e.target.value)}><option value="">All categories</option>{cats?.items.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select><label className="check"><input type="checkbox" checked={get("stock") === "low"} onChange={(e) => put("stock", e.target.checked ? "low" : "")} />Running low</label><Link className="btn slim" to="/admin/products/new">Add a product</Link></Head>
       {error ? <Failed error={error} retry={() => void refetch()} /> : !data ? <PageWaitBox /> : <>
-        <p className="muted">{data.total} products. Change a price or stock number here and it saves when you leave the box.</p>
+        <p className="muted">{data.total} products. Change a price or stock number here and it saves when you leave the box. A price of 0 shows as Price on request.</p>
         <Table cols={["", "Product", "Price (₹)", "Stock", "Shown", ""]} empty="No products match.">{data.items.map((p) => (
-          <tr key={p._id}><td><img className="thumb" src={p.images[0]?.small || p.images[0]?.src} alt="" /></td><td><Link className="link" to={`/admin/products/${p._id}`}>{p.name}</Link><br /><span className="small muted">{p.sku}</span></td><td><Cell p={p} field="price" /></td><td><Cell p={p} field="stock" /></td>
+          <tr key={p._id}><td><img className="thumb" loading="lazy" decoding="async" src={p.images[0]?.small || p.images[0]?.src} alt="" /></td><td><Link className="link" to={`/admin/products/${p._id}`}>{p.name}</Link><br /><span className="small muted">{p.sku}</span></td><td><Cell p={p} field="price" /></td><td><Cell p={p} field="stock" /></td>
             <td><input type="checkbox" className="tick" checked={p.active} aria-label={`Show ${p.name} in the shop`} onChange={(e) => void act(`/products/${p._id}`, "PATCH", { active: e.target.checked }, e.target.checked ? "Now in the shop" : "Hidden from the shop")} /></td>
             <td><button type="button" className="link" onClick={() => setAsk({ title: `Delete ${p.name}?`, text: "Its reviews go with it. Past orders keep their record. To take it off sale for a while, hide it instead.", go: () => act(`/products/${p._id}`, "DELETE", undefined, "Product deleted") })}>Delete</button></td></tr>
         ))}</Table><Pager {...data} go={(n) => put("page", String(n))} /></>}
@@ -261,7 +260,7 @@ function ProductForm({ p, cats, cols }: { p?: AP; cats: Tax[]; cols: Tax[] }) {
           {([["active", "Show in the shop", p?.active ?? true], ["isNewArrival", "New arrival", p?.isNewArrival], ["isBestseller", "Bestseller", p?.isBestseller]] as const).map(([n, l, on]) => <label className="check" key={n}><input type="checkbox" name={n} defaultChecked={on} />{l}</label>)}
         </section>
         <section className="box stack"><h2>Specifications</h2>
-          <div className="grid2"><Field label="Metal" as="select" name="material" defaultValue={p?.material ?? "gold"}>{["gold", "silver", "platinum"].map((m) => <option key={m} value={m}>{titled(m)}</option>)}</Field><Field label="Purity" name="purity" defaultValue={p?.purity} placeholder="18K yellow gold" error={e.purity} /></div>
+          <div className="grid2"><Field label="Metal" as="select" name="material" defaultValue={p?.material ?? "gold"}>{["gold", "silver", "platinum", "other"].map((m) => <option key={m} value={m}>{titled(m)}</option>)}</Field><Field label="Purity" name="purity" defaultValue={p?.purity} placeholder="18K yellow gold" error={e.purity} /></div>
           <div className="grid2"><Field label="Stone" name="stone" defaultValue={p?.stone ?? "None"} /><Field label="Weight (g)" name="weight" inputMode="decimal" defaultValue={p?.weight || ""} /></div>
           <Field label="Stone details" name="stoneDetail" defaultValue={p?.stoneDetail} /><Field label="Measurements" name="dimensions" defaultValue={p?.dimensions} />
           <Field label="Sizes, separated by commas" name="sizes" defaultValue={p?.sizes.join(", ")} /><Field label="Occasions, separated by commas" name="occasions" defaultValue={p?.occasions.join(", ")} placeholder="wedding, everyday" />
@@ -282,7 +281,7 @@ function Taxonomy({ kind }: { kind: "categories" | "collections" }) {
   return (
     <>
       <Head title={titled(kind)}><button type="button" className="btn slim" onClick={() => setEdit("new")}>Add a {one}</button></Head>
-      {error ? <Failed error={error} retry={() => void refetch()} /> : !data ? <PageWaitBox /> : <Table cols={["", "Name", "Products", "Order", "Shown", ""]} empty="Nothing here yet.">{data.items.map((c) => <tr key={c._id}><td>{c.image && <img className="thumb" src={c.image} alt="" />}</td><td><button type="button" className="link" onClick={() => setEdit(c)}>{c.name}</button><br /><span className="small muted">{c.tagline}</span></td><td className="num">{c.products}</td><td className="num">{c.order}</td><td>{c.active ? "Yes" : "No"}</td><td><button type="button" className="link" onClick={() => setAsk({ title: `Delete ${c.name}?`, text: c.products ? `${c.products} products still use it, so it cannot be deleted until they are moved.` : "This cannot be undone.", go: () => act(`/${kind}/${c._id}`, "DELETE", undefined, `${titled(one)} deleted`) })}>Delete</button></td></tr>)}</Table>}
+      {error ? <Failed error={error} retry={() => void refetch()} /> : !data ? <PageWaitBox /> : <Table cols={["", "Name", "Products", "Order", "Shown", ""]} empty="Nothing here yet.">{data.items.map((c) => <tr key={c._id}><td>{c.image && <img className="thumb" loading="lazy" decoding="async" src={c.image} alt="" />}</td><td><button type="button" className="link" onClick={() => setEdit(c)}>{c.name}</button><br /><span className="small muted">{c.tagline}</span></td><td className="num">{c.products}</td><td className="num">{c.order}</td><td>{c.active ? "Yes" : "No"}</td><td><button type="button" className="link" onClick={() => setAsk({ title: `Delete ${c.name}?`, text: c.products ? `${c.products} products still use it, so it cannot be deleted until they are moved.` : "This cannot be undone.", go: () => act(`/${kind}/${c._id}`, "DELETE", undefined, `${titled(one)} deleted`) })}>Delete</button></td></tr>)}</Table>}
       <Modal open={Boolean(edit)} onClose={() => setEdit(null)} label={`Edit ${one}`} width="40rem">{edit && <TaxForm kind={kind} item={edit === "new" ? undefined : edit} next={(data?.items.length ?? 0) + 1} done={() => setEdit(null)} />}</Modal>
       <Confirm ask={ask} onClose={() => setAsk(null)} />
     </>
@@ -297,7 +296,7 @@ function TaxForm({ kind, item, next, done }: { kind: string; item?: Tax; next: n
     <form className="modal-pad stack" {...f.formProps}><h2>{item?.name ?? "Add new"}</h2>
       <div className="grid2"><Field label="Name" name="name" defaultValue={item?.name} error={f.errors.name} onChange={(e) => { if (!item) setSlug(slugify(e.target.value)); }} /><Field label="URL name" value={slug} onChange={(e) => setSlug(e.target.value)} error={f.errors.slug} /></div>
       <Field label="Tagline" name="tagline" defaultValue={item?.tagline} maxLength={160} />
-      {kind === "collections" && <><Field label="Description" as="textarea" name="description" defaultValue={item?.description} maxLength={600} /><Field label="Background colour" name="tone" type="color" defaultValue={item?.tone ?? "#4a0d1c"} /></>}
+      {kind === "collections" && <Field label="Description" as="textarea" name="description" defaultValue={item?.description} maxLength={600} />}
       <Images single value={image} onChange={setImage} />
       <Field label="Position in lists" name="order" inputMode="numeric" defaultValue={item?.order ?? next} /><label className="check"><input type="checkbox" name="active" defaultChecked={item?.active ?? true} />Show in the shop</label>
       <Err>{f.message}</Err><button className="btn" disabled={f.busy}>SAVE</button>

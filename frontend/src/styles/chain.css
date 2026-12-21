@@ -1,0 +1,12 @@
+/* New arrivals on a gold chain (home/Chain.tsx) */
+.chain { --cut: polygon(18% 0, 82% 0, 100% 14.4%, 100% 85.6%, 82% 100%, 18% 100%, 0 85.6%, 0 14.4%); }
+.chain-rail { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; user-select: none; -webkit-user-select: none; } .chain-rail::-webkit-scrollbar { display: none; } .chain-rail:active { cursor: grabbing; }
+.chain ol { display: flex; width: max-content; padding: 0.4rem 0 2.4rem; } .chain li { position: relative; flex: none; width: clamp(13.4rem, 21vw, 19rem); }
+.chain li > svg { position: absolute; left: 0; top: 0; width: 100%; height: 2.75rem; overflow: visible; } .chain li > svg path { fill: none; stroke: #8a6734; stroke-width: 1.4; vector-effect: non-scaling-stroke; } .chain li > svg path + path { stroke: #e9cd94; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0.1 9; }
+.bob { position: relative; margin: 2.35rem auto 0; width: 82%; padding-top: var(--drop); display: grid; justify-items: center; text-align: center; transform-origin: 50% 0; will-change: transform; }
+.bob-thread { position: absolute; left: 50%; top: 0; width: 1px; height: calc(var(--drop) + 0.3rem); background: linear-gradient(#e9cd94, #a27c42); } .bob-thread::before { content: ""; position: absolute; left: 50%; top: -0.3rem; width: 0.8rem; height: 0.8rem; translate: -50% 0; border: 2px solid #d9b777; border-radius: 50%; }
+.bob-gem { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 3px; clip-path: var(--cut); background: linear-gradient(135deg, #fff0cd, #a27c42 30%, #f0d9a8 52%, #7d5b2a 75%, #e9cd94); } .bob-gem img { width: 100%; height: 100%; object-fit: cover; clip-path: var(--cut); background: var(--color-surface); }
+.bob-gem::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 246 224 / 0.4) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat; } .bob:hover .bob-gem::after { background-position: -130% 0; transition: background-position 1s var(--ease); }
+.bob h3 { margin-top: 1rem; font-size: 1.34rem; line-height: 1.15; } .bob h3 a { transition: color 0.3s; } .bob:hover h3 a { color: var(--color-gold-light); } .bob p { margin-top: 0.3rem; font-size: 0.88rem; color: var(--color-muted); } .bob .link { margin-top: 0.3rem; min-height: 2.75rem; }
+.chain-keys { display: flex; justify-content: center; gap: 0.8rem; }
+@media (max-width: 700px) { .chain li { width: 58vw; max-width: 17rem; } }

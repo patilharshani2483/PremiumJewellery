@@ -33,7 +33,7 @@ export const unclaimCoupon = (code: string) => Coupon.updateOne({ code, used: { 
 
 export const orderNumber = () => {
   const ymd = new Date().toISOString().slice(2, 10).replace(/-/g, "");
-  return `PC${ymd}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  return `RJ${ymd}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 };
 
 /** Marks a Razorpay order paid. Safe to call twice: the browser callback and the webhook both land here. */

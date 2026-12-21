@@ -23,14 +23,14 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
 
 export interface Img { src: string; small?: string; alt?: string }
 export interface Card {
-  id: string; slug: string; name: string; category: string; collection: string; material: string; purity: string; stone: string; price: number; mrp: number; blurb: string;
+  id: string; sku?: string; type: string; typeName: string; video: string; slug: string; name: string; category: string; collection: string; material: string; purity: string; stone: string; price: number; mrp: number; blurb: string;
   images: Img[]; sizes: string[]; stock: number; isNew: boolean; best: boolean; rating: number; reviewCount: number; has3d: boolean;
 }
 export interface Review { id: string; author: string; city: string; rating: number; title: string; body: string; verified: boolean; sample: boolean; at: string }
-export interface Detail extends Card { sku: string; video: string; description: string; stoneDetail: string; weight: number; dimensions: string; occasions: string[]; design: Design | null; collectionName: string }
+export interface Detail extends Card { sku: string; specs: { label: string; value: string }[]; description: string; stoneDetail: string; weight: number; dimensions: string; occasions: string[]; design: Design | null; collectionName: string }
 export interface DetailResponse { product: Detail; related: Card[]; reviews: Review[]; ratings: number[] }
-export interface Facet { value: string; count: number }
-export interface Listing { items: Card[]; total: number; page: number; pages: number; facets: Record<"category" | "collection" | "material" | "stone" | "occasion", Facet[]> & { price: { min: number; max: number } } }
+export interface Facet { value: string; count: number; label?: string }
+export interface Listing { items: Card[]; total: number; page: number; pages: number; facets: Record<"category" | "type" | "collection" | "material" | "stone" | "occasion", Facet[]> & { price: { min: number; max: number } } }
 export interface Quote {
   items: { product: Card; size: string; qty: number; lineTotal: number; available: boolean }[];
   subtotal: number; savings: number; coupon: { ok: boolean; code: string; discount: number; message: string } | null; discount: number; shipping: number; total: number; freeShippingOver: number;

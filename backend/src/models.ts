@@ -56,13 +56,20 @@ const productSchema = new Schema({
   sku: { type: String, required: true, unique: true },
   category: { type: String, required: true, index: true },
   collectionSlug: { type: String, default: "", index: true },
-  material: { type: String, enum: ["gold", "silver", "platinum"], required: true, index: true },
+  material: { type: String, enum: ["gold", "silver", "platinum", "other"], required: true, index: true },
   purity: { type: String, required: true },
   stone: { type: String, default: "None", index: true },
   stoneDetail: { type: String, default: "" },
   weight: { type: Number, default: 0 },
   dimensions: { type: String, default: "" },
-  price: { type: Number, required: true, min: 1, index: true },
+  /** What kind of piece it is inside its category: polki-set, nath, brooch */
+  type: { type: String, default: "", index: true },
+  typeName: { type: String, default: "" },
+  specs: { type: [new Schema({ label: { type: String, required: true }, value: { type: String, required: true } }, { _id: false })], default: [] },
+  /** Colours of the stones, for the finder */
+  tones: { type: [String], default: [] },
+  /** 0 means price on request: the piece can be asked about, not bought. */
+  price: { type: Number, required: true, min: 0, index: true },
   mrp: { type: Number, default: 0 },
   blurb: { type: String, default: "" },
   description: { type: String, default: "" },

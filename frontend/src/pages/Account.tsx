@@ -40,8 +40,8 @@ function Profile({ user }: { user: UserT }) {
   const pw = useForm((d) => api("/auth/password", { body: d }), (_r, form) => { form.reset(); say("Your password has been changed"); });
   return (
     <div className="two">
-      <form className="panel stack" {...me.formProps}><h2>Your details</h2><Field label="Full name" name="name" defaultValue={user.name} autoComplete="name" error={me.errors.name} /><Field label="Email" value={user.email} readOnly /><Field label="Mobile number" name="phone" type="tel" defaultValue={user.phone} autoComplete="tel" error={me.errors.phone} /><Err>{me.message}</Err><button className="btn" disabled={me.busy}>SAVE DETAILS</button></form>
-      <form className="panel stack" {...pw.formProps}><h2>Change password</h2><Field label="Current password" name="current" type="password" autoComplete="current-password" error={pw.errors.current} /><Field label="New password" name="password" type="password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number." error={pw.errors.password} /><Err>{pw.message}</Err><button className="btn" disabled={pw.busy}>CHANGE PASSWORD</button></form>
+      <form className="panel stack" {...me.formProps}><h2>Your details</h2><Field label="Full name" name="name" defaultValue={user.name} autoComplete="name" error={me.errors.name} /><Field label="Email" value={user.email} readOnly /><Field label="Mobile number" name="phone" type="tel" defaultValue={user.phone} autoComplete="tel" error={me.errors.phone} /><Err>{me.message}</Err><button className="btn" disabled={me.busy}>Save details</button></form>
+      <form className="panel stack" {...pw.formProps}><h2>Change password</h2><Field label="Current password" name="current" type="password" autoComplete="current-password" error={pw.errors.current} /><Field label="New password" name="password" type="password" autoComplete="new-password" hint="At least 8 characters, with a letter and a number." error={pw.errors.password} /><Err>{pw.message}</Err><button className="btn" disabled={pw.busy}>Change password</button></form>
     </div>
   );
 }
@@ -79,10 +79,10 @@ function Order() {
   return (
     <div className="stack" style={{ gap: "2rem" }}>
       {q.get("placed") && o.status !== "cancelled" && (
-        <motion.div className="placed" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7 }}><Crest className="draw" /><div><h2>Thank you. It is yours.</h2><p>We have sent a confirmation to {o.email}.</p></div></motion.div>
+        <motion.div className="placed" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7 }}><Crest /><div><h2>Thank you. It is yours.</h2><p>We have sent a confirmation to {o.email}.</p></div></motion.div>
       )}
       <div className="row between"><div><h2 className="h2" style={{ margin: 0 }}>Order <span className="ono">{o.number}</span></h2><p className="muted">Placed {day(o.createdAt)}{o.expectedBy && !["cancelled", "returned", "delivered"].includes(o.status) && `. Expected by ${day(o.expectedBy, false)}`}</p></div>{o.method === "cod" && o.paymentStatus === "pending" ? <span className="pill">Pay on delivery</span> : <Status value={o.paymentStatus} />}</div>
-      {o.status === "pending_payment" && <div className="panel row between"><p>We are holding these pieces for 30 minutes while you pay.</p><button type="button" className="btn gold" disabled={busy} onClick={() => void pay()}>PAY {inr(o.total)}</button></div>}
+      {o.status === "pending_payment" && <div className="panel row between"><p>We are holding these pieces for 30 minutes while you pay.</p><button type="button" className="btn" disabled={busy} onClick={() => void pay()}>Pay {inr(o.total)}</button></div>}
       <Tracker order={o} />
       <div className="two">
         <div className="panel"><h2>Pieces</h2><ul className="mini">{o.items.map((i) => <li key={i.slug + i.size}><img src={i.image} alt="" /><span><Link className="link" to={`/product/${i.slug}`}>{i.name}</Link><br /><span className="small muted">{i.size && `Size ${i.size}, `}quantity {i.qty}</span></span><span className="num">{inr(i.price * i.qty)}</span></li>)}</ul></div>
@@ -94,7 +94,7 @@ function Order() {
         </div>
       </div>
       <div className="row">{["pending_payment", "confirmed", "quality_check"].includes(o.status) && <button type="button" className="btn line slim" onClick={() => setSure(true)}>Cancel order</button>}<Link className="link" to={`/contact?subject=${encodeURIComponent(`Order ${o.number}`)}`}>Ask about this order</Link></div>
-      <Modal open={sure} onClose={() => setSure(false)} label="Cancel this order?" width="30rem"><div className="modal-pad stack"><h2>Cancel this order?</h2><p>{o.paymentStatus === "paid" ? "Your payment will be refunded to where it came from." : "You have not been charged."}</p><div className="row"><button type="button" className="btn" disabled={busy} onClick={() => void run(() => api(`/orders/${o.number}/cancel`, { method: "POST" }))}>YES, CANCEL IT</button><button type="button" className="btn line" onClick={() => setSure(false)}>Keep it</button></div></div></Modal>
+      <Modal open={sure} onClose={() => setSure(false)} label="Cancel this order?" width="30rem"><div className="modal-pad stack"><h2>Cancel this order?</h2><p>{o.paymentStatus === "paid" ? "Your payment will be refunded to where it came from." : "You have not been charged."}</p><div className="row"><button type="button" className="btn" disabled={busy} onClick={() => void run(() => api(`/orders/${o.number}/cancel`, { method: "POST" }))}>Yes, cancel it</button><button type="button" className="btn line" onClick={() => setSure(false)}>Keep it</button></div></div></Modal>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function Addresses() {
         ))}
       </div>
       {!data.addresses.length && <p className="muted">You have not saved an address yet.</p>}
-      <button type="button" className="btn" style={{ justifySelf: "start" }} onClick={() => setEdit("new")}>ADD AN ADDRESS</button>
+      <button type="button" className="btn" style={{ justifySelf: "start" }} onClick={() => setEdit("new")}>Add an address</button>
       <Modal open={Boolean(edit)} onClose={() => setEdit(null)} label="Address" width="40rem"><div className="modal-pad"><h2>{edit === "new" ? "New address" : "Edit address"}</h2>{edit && <AddressForm initial={edit === "new" ? undefined : edit} onDone={() => { setEdit(null); say("Address saved"); void reload(); }} />}</div></Modal>
     </div>
   );

@@ -23,7 +23,7 @@ export function AddressForm({ initial, onDone }: { initial?: AddressT; onDone: (
       <div className="grid2"><Field label="State" as="select" name="state" autoComplete="address-level1" defaultValue={initial?.state ?? ""} error={e.state}><option value="" disabled>Choose</option>{STATES.map((s) => <option key={s}>{s}</option>)}</Field><Field label="Save as" as="select" name="label" defaultValue={initial?.label ?? "Home"}>{["Home", "Work", "Other"].map((l) => <option key={l}>{l}</option>)}</Field></div>
       <label className="check"><input type="checkbox" name="isDefault" defaultChecked={initial?.isDefault} />Use this as my usual address</label>
       <Err>{f.message}</Err>
-      <button className="btn" disabled={f.busy}>{f.busy ? "SAVING" : "SAVE ADDRESS"}</button>
+      <button className="btn" disabled={f.busy}>{f.busy ? "Saving" : "Save address"}</button>
     </form>
   );
 }
@@ -44,7 +44,7 @@ export async function payOnline(order: OrderT, c: CheckoutParams): Promise<boole
     const R = (window as any).Razorpay;
     new R({
       key: c.key, order_id: c.orderId, amount: c.amount, currency: c.currency, name: "Rajani Jewels", description: `Order ${order.number}`, image: new URL("/icon-192.png", location.origin).href,
-      prefill: { name: order.address.name, email: order.email, contact: order.address.phone }, theme: { color: "#5b1022" },
+      prefill: { name: order.address.name, email: order.email, contact: order.address.phone }, theme: { color: "#14100a" },
       handler: (r: object) => api("/payments/razorpay/verify", { body: r }).then(() => resolve(true), reject),
       modal: { ondismiss: () => resolve(false) },
     }).open();
@@ -128,7 +128,7 @@ export default function Checkout() {
           {q && <Sums q={q} />}
           {blocked && <Err>A piece in your bag is no longer available in that quantity. <Link className="link" to="/bag">Review your bag</Link></Err>}
           <Err>{problem}</Err>
-          <button type="button" className="btn gold wide" disabled={busy || isFetching || !q || blocked || (eta && !eta.serviceable)} onClick={() => void place()}>{busy ? "ONE MOMENT" : method === "razorpay" ? `PAY ${q ? inr(q.total) : ""}` : "PLACE ORDER"}</button>
+          <button type="button" className="btn wide" disabled={busy || isFetching || !q || blocked || (eta && !eta.serviceable)} onClick={() => void place()}>{busy ? "One moment" : method === "razorpay" ? `Pay ${q ? inr(q.total) : ""}` : "Place order"}</button>
           <p className="small muted">By ordering you accept our <Link className="link" to="/terms">terms</Link>.</p>
         </aside>
       </div>
