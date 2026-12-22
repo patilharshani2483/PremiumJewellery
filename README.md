@@ -68,9 +68,9 @@ The server prices every order from the database and reserves stock before asking
 `backend/src/seed/original-products.ts` holds the 191 pieces of the original Rajani Jewels site as they were written there; `original.ts` sorts them into six categories and four collections. `npm run seed` adds whatever is missing and never overwrites an edit made in the admin area. On a database that still holds the older design samples, it hides them; it does not delete them.
 
 - **Price on request.** The original site has no prices. A piece with price 0 shows "Price on request" and an enquiry button that opens WhatsApp. Set a price and stock in the admin area and it can be bought like any other piece.
-- **Photos** are in `frontend/public/catalogue` at original quality, each with a light `-card.webp` for lists. **Films** are in `films`, and the turning pieces used on the homepage in `turning`.
+- **Photos** are in `frontend/public/catalogue` at original quality, each with a light `-card.webp` for lists. **Films** are in `films`; shorter turning cuts are in `turning` and `light`.
 - `node tools/import-original.mjs <original>/frontend` brings them in again from the original project.
-- `npx tsx tools/box.ts unwrap` (and `unwrap-m` for phones) redraws the gift box on the homepage; `PIECES` in that file chooses the jewellery that turns in it.
+- The homepage opens on six of these films in a moving light (`frontend/src/home/Lamp.tsx`, films in `light`; `node tools/import-original.mjs <original>/frontend light` cuts them again). New arrivals hang on a gold chain (`home/Chain.tsx`).
 
 ## Product images and 3D
 

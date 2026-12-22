@@ -1,6 +1,6 @@
 /* Party wear: home/Party.tsx */
 .party { position: relative; padding-block: var(--space); background: radial-gradient(ellipse 60% 46rem at 72% 18%, rgb(142 98 38 / 0.3), transparent), radial-gradient(ellipse 46% 34rem at 10% 92%, rgb(122 34 40 / 0.2), transparent), #0f0c09; border-block: 1px solid var(--color-border); overflow: hidden; }
-.party-in { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); gap: clamp(0.9rem, 1.6vw, 1.75rem); }
+.party-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(0.9rem, 1.6vw, 1.75rem); }
 .party-lead { position: relative; min-height: 34rem; overflow: hidden; isolation: isolate; border: 1px solid var(--color-border-strong); }
 .party-look, .party-look img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .party-lead::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(9 7 5 / 0.93) 78%); pointer-events: none; }
@@ -33,6 +33,10 @@
 .book-tall { position: relative; overflow: hidden; min-height: 22rem; border: 1px solid var(--color-border-strong); } .book-tall img, .book-table > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .book-table { position: relative; grid-column: span 2; min-height: 22rem; overflow: hidden; border: 1px solid var(--color-border-strong); } .book-table > div { position: absolute; z-index: 2; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.8rem 1.4rem; padding: 3.4rem 1.5rem 1.4rem; background: linear-gradient(transparent, rgb(9 7 5 / 0.92)); } .book-table p { font: 400 1.6rem/1.2 var(--display); }
 
+@media (max-width: 1100px) {
+  .party-in { grid-template-columns: minmax(0, 1fr); } .party-lead { min-height: 0; height: clamp(30rem, 118vw, 46rem); max-height: 88svh; margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
+}
+@media (max-width: 1100px) and (min-width: 701px) { .party-four { grid-template-columns: repeat(4, 1fr); } .party-four .card-body { grid-template-columns: 1fr; } .party-four .card .price { grid-column: 1; grid-row: auto; align-items: flex-start; } }
 @media (max-width: 1000px) {
   .party-in { grid-template-columns: minmax(0, 1fr); } .party-lead { min-height: 0; height: clamp(30rem, 118vw, 46rem); max-height: 88svh; margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
   .party-styles { grid-template-columns: repeat(3, 1fr); row-gap: 1.6rem; } .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .book-big .card-media { flex: none; aspect-ratio: 4 / 4.4; min-height: 0; }
@@ -46,3 +50,31 @@
 .party-arch img { width: 100%; height: 100%; object-fit: cover; margin: 0; filter: none; animation: none; }
 @media (max-width: 700px) { .book-big .card-media:not(.skeleton) { aspect-ratio: auto; } }
 .party-arch img { background: #14100c; clip-path: polygon(20% 0, 80% 0, 100% 17%, 100% 83%, 80% 100%, 20% 100%, 0 83%, 0 17%); }
+/* The cut stones: on hover the light runs round the gold edge, the stone lifts and four points of light catch on its corners */
+@property --run { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.party-styles .party-arch { transition: translate 0.6s var(--ease), box-shadow 0.6s var(--ease); background: conic-gradient(from var(--run), #b08a4c, #fff3d2 8%, #b08a4c 18%, #f0d9a8 50%, #b08a4c 58%, #fff6e0 66%, #b08a4c 76%); }
+.party-styles a:hover .party-arch { padding: 3px; }
+.party-styles .party-arch img { transition: scale 0.9s var(--ease), filter 0.6s; }
+.party-arch .facets { position: absolute; inset: 0; z-index: 2; pointer-events: none; } .party-arch .facets b { position: absolute; width: 1.1rem; height: 1.1rem; opacity: 0; background: radial-gradient(#fff 8%, transparent 14%), linear-gradient(transparent 46%, #fff6e0 50%, transparent 54%), linear-gradient(90deg, transparent 46%, #fff6e0 50%, transparent 54%); scale: 0.2; rotate: 0deg; }
+.party-arch .facets b:nth-child(1) { left: 16%; top: 2%; } .party-arch .facets b:nth-child(2) { right: 3%; top: 15%; } .party-arch .facets b:nth-child(3) { right: 16%; bottom: 2%; } .party-arch .facets b:nth-child(4) { left: 3%; bottom: 15%; }
+.party-styles b, .party-styles a > b { position: relative; } .party-styles a > b::after { content: ""; position: absolute; left: 50%; bottom: -0.3rem; width: 0; height: 1px; background: var(--color-gold-light); translate: -50% 0; transition: width 0.5s var(--ease); }
+@media (hover: hover) {
+  .party-styles a:hover .party-arch { translate: 0 -0.5rem; box-shadow: 0 1.6rem 2.4rem -1rem rgb(230 195 130 / 0.35); animation: edge-run 2.4s linear infinite; }
+  .party-styles a:hover .party-arch img { scale: 1.08; filter: brightness(1.12) contrast(1.05); }
+  .party-styles a:hover .facets b { animation: facet-catch 1.6s ease-out infinite; } .party-styles a:hover .facets b:nth-child(2) { animation-delay: 0.4s; } .party-styles a:hover .facets b:nth-child(3) { animation-delay: 0.8s; } .party-styles a:hover .facets b:nth-child(4) { animation-delay: 1.2s; }
+  .party-styles a:hover > b::after { width: 70%; }
+}
+/* Without a mouse the light keeps running slowly round every stone */
+@media (hover: none) { .party-styles .party-arch { animation: edge-run 7s linear infinite; } .party-styles li:nth-child(even) .party-arch { animation-direction: reverse; } }
+@keyframes edge-run { to { --run: 360deg; } }
+@keyframes facet-catch { 0% { opacity: 0; scale: 0.2; rotate: 0deg; } 30% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 0.4; rotate: 90deg; } }
+@media (prefers-reduced-motion: reduce) { .party-styles .party-arch, .party-styles a:hover .party-arch, .party-styles a:hover .facets b { animation: none; } }
+@media (max-width: 1100px) and (min-width: 701px) { .party-lead > .party-look img { object-position: 50% 28% !important; } }
+/* Phones: the words sit under the photograph, so they never cover the stones */
+@media (max-width: 700px) {
+  .party-lead { height: auto; max-height: none; display: grid; }
+  .party-lead > .party-look { position: relative; aspect-ratio: 1 / 1; inset: auto; }
+  .party-lead > .party-look img { object-position: 50% 30% !important; }
+  .party-lead::after { inset: calc(100vw - 7rem) 0 auto; height: 7rem; }
+  .party-words { position: relative; inset: auto; padding-top: 0.4rem; }
+}

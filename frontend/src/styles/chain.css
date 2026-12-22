@@ -9,4 +9,4 @@
 .bob-gem::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 246 224 / 0.4) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat; } .bob:hover .bob-gem::after { background-position: -130% 0; transition: background-position 1s var(--ease); }
 .bob h3 { margin-top: 1rem; font-size: 1.34rem; line-height: 1.15; } .bob h3 a { transition: color 0.3s; } .bob:hover h3 a { color: var(--color-gold-light); } .bob p { margin-top: 0.3rem; font-size: 0.88rem; color: var(--color-muted); } .bob .link { margin-top: 0.3rem; min-height: 2.75rem; }
 .chain-keys { display: flex; justify-content: center; gap: 0.8rem; }
-@media (max-width: 700px) { .chain li { width: 58vw; max-width: 17rem; } }
+@media (max-width: 700px) { .chain li { width: min(46vw, 34svh, 15rem); min-width: 9.6rem; } .bob h3 { font-size: 1.12rem; } .bob { width: 86%; } }

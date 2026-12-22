@@ -30,7 +30,7 @@ export interface Review { id: string; author: string; city: string; rating: numb
 export interface Detail extends Card { sku: string; specs: { label: string; value: string }[]; description: string; stoneDetail: string; weight: number; dimensions: string; occasions: string[]; design: Design | null; collectionName: string }
 export interface DetailResponse { product: Detail; related: Card[]; reviews: Review[]; ratings: number[] }
 export interface Facet { value: string; count: number; label?: string }
-export interface Listing { items: Card[]; total: number; page: number; pages: number; facets: Record<"category" | "type" | "collection" | "material" | "stone" | "occasion", Facet[]> & { price: { min: number; max: number } } }
+export interface Listing { items: Card[]; total: number; page: number; pages: number; facets: Record<"category" | "type" | "collection" | "material" | "stone" | "occasion" | "tone", Facet[]> & { price: { min: number; max: number } } }
 export interface Quote {
   items: { product: Card; size: string; qty: number; lineTotal: number; available: boolean }[];
   subtotal: number; savings: number; coupon: { ok: boolean; code: string; discount: number; message: string } | null; discount: number; shipping: number; total: number; freeShippingOver: number;

@@ -30,7 +30,7 @@ const [Login, Register, Forgot, Reset] = (["Login", "Register", "Forgot", "Reset
 const [About, Help, Contact, Privacy, Terms, Track] = (["About", "Help", "Contact", "Privacy", "Terms", "Track"] as const).map(info);
 const Admin = lazy(() => import("./admin/Admin"));
 
-const client = new QueryClient({ defaultOptions: { queries: { staleTime: 20000, refetchOnWindowFocus: false, retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status >= 400 && e.status < 500) } } });
+const client = new QueryClient({ defaultOptions: { queries: { staleTime: 20000, refetchOnWindowFocus: (q) => q.state.status === "error", retry: (n, e) => n < 5 && !(e instanceof ApiError && e.status >= 400 && e.status < 500) } } });
 const router = createBrowserRouter([
   {
     element: <Shell />, errorElement: <Crash />,

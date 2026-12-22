@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, titled, type Listing } from "../lib/api";
 import { CardSkeletons, ProductCard } from "../ui/kit";
@@ -31,6 +31,10 @@ export function Finder({ shown, ready }: { shown: string[]; ready: boolean }) {
   const [kind, setKind] = useState("");
   const query = new URLSearchParams({ occasion: moment, ...(stone && { tone: stone }), ...(kind && { category: kind }) }).toString();
   const { data, isError, refetch } = useQuery({ queryKey: ["finder", query], queryFn: () => api<Listing>(`/products?${query}&limit=24`), placeholderData: (old) => old });
+  // The colours that have pieces for this occasion and kind, whatever stone is chosen now
+  const { data: colours } = useQuery({ queryKey: ["finder-tones", moment, kind], queryFn: () => api<Listing>(`/products?${new URLSearchParams({ occasion: moment, ...(kind && { category: kind }) })}&limit=1`), select: (d) => new Set((d.facets.tone ?? []).map((t) => t.value)) });
+  const has = (v: string) => !v || !colours || colours.has(v);
+  useEffect(() => { if (stone && !has(stone)) setStone(""); }); // a colour with nothing left for the new choice falls back to any stone
   const all = data?.items ?? [];
   const picks = [...all.filter((p) => !shown.includes(p.slug)), ...all.filter((p) => shown.includes(p.slug))].slice(0, 3); // pieces not yet seen on this page come first
   const count = data?.total ?? 0;
@@ -42,12 +46,12 @@ export function Finder({ shown, ready }: { shown: string[]; ready: boolean }) {
           <Rise>
             <p className="finder-line">
               I am looking for something for <Blank label="Occasion" value={moment} options={MOMENTS} onChange={setMoment} />,{" "}
-              with <Blank label="Stone" value={stone} options={STONES} onChange={setStone} />,{" "}
+              with <Blank label="Stone" value={stone} options={STONES.filter(([v]) => has(v) || v === stone)} onChange={setStone} />,{" "}
               and it should be <Blank label="Kind" value={kind} options={KINDS} onChange={setKind} />.
             </p>
           </Rise>
           <div className="finder-gems" role="group" aria-label="Choose a stone">
-            {STONES.slice(1).map(([name]) => (
+            {STONES.slice(1).filter(([name]) => has(name)).map(([name]) => ( // only colours we have for this occasion and kind
               <button key={name} type="button" aria-pressed={stone === name} onClick={() => setStone(stone === name ? "" : name)}>
                 <img src={`/gems/${GEM[name]}.webp`} alt="" width={560} height={560} loading="lazy" decoding="async" /><span>{titled(name)}</span>
               </button>

@@ -6,6 +6,9 @@ import { askFor } from "../lib/enquire";
 import { Icon } from "../ui/kit";
 import "../styles/chain.css";
 
+/** New pieces photographed on light satin, so the chain reads as one display. Other photographs stay in the shop. */
+export const LIGHT = new Set("29933,29963,29979,29982,29992,29995,29998,30001,30010,30014,30020,30023,30032,30067,30103,30130,30142,30145,30148,30154,30170,30209,30254,30293,30326,30335,30377,30434,30437,30449,30452,30461,31027,31062,31065,31073,31077,31079,31080,31085,31089,31092".split(","));
+
 /**
  * New pieces hung on a gold chain. Each is a small pendulum: scrolling the page, sliding the chain or brushing past with the mouse
  * sets it swinging, and it settles by itself. The numbers are only worked out while the chain is on screen.

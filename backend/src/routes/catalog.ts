@@ -76,6 +76,7 @@ catalog.get("/products", async (req, res) => {
   const facet = (field: string, unwind = false): any[] => [
     ...(unwind ? [{ $unwind: `$${field}` }] : []), { $group: { _id: `$${field}`, n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } },
   ];
+  const { tones: _tone, ...notTone } = filters; // stone colours are counted under every other choice, so a page can offer only colours that have pieces
   const sort = SORT[String(q.sort)] ?? SORT.featured;
   const [items, total, [facets]] = await Promise.all([
     // Sorted by price, pieces without one come last.
@@ -84,6 +85,7 @@ catalog.get("/products", async (req, res) => {
     Product.aggregate([{ $match: base }, { $facet: {
       category: facet("category"), type: [{ $match: { type: { $gt: "" } } }, { $group: { _id: "$type", n: { $sum: 1 }, name: { $first: "$typeName" } } }, { $sort: { n: -1, _id: 1 } }], collection: facet("collectionSlug"), material: facet("material"), stone: facet("stone"), occasion: facet("occasions", true),
       price: [{ $match: { price: { $gt: 0 } } }, { $group: { _id: null, min: { $min: "$price" }, max: { $max: "$price" } } }],
+      tone: [{ $match: notTone }, ...facet("tones", true)],
     } }]),
   ]);
   const tidy = (a: { _id: string; n: number }[]) => a.filter((x) => x._id).map((x) => ({ value: x._id, count: x.n }));
@@ -92,7 +94,7 @@ catalog.get("/products", async (req, res) => {
     items: items.map(card), total, page, pages: Math.max(1, Math.ceil(total / limit)),
     facets: {
       category: tidy(facets.category), type: facets.type.map((x: any) => ({ value: x._id, count: x.n, label: x.name })), collection: tidy(facets.collection), material: tidy(facets.material), stone: tidy(facets.stone),
-      occasion: tidy(facets.occasion), price: { min: range.min, max: range.max },
+      occasion: tidy(facets.occasion), tone: tidy(facets.tone), price: { min: range.min, max: range.max },
     },
   });
 });

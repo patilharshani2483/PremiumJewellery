@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { focusOf } from "../config";
 import { api, type Card, type Listing } from "../lib/api";
@@ -26,57 +26,44 @@ export const useParty = (category = "") => useQuery({ queryKey: ["party", catego
 /** Small points of light on the jewellery in a photograph: x and y in per cent. */
 export const Glints = ({ at }: { at: [number, number][] }) => <span className="glints" aria-hidden>{at.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 1.37) % 5}s` }} />)}</span>;
 
+/** Editorial photographs for the evening look, sharp at any size (1800 px, with a lighter copy for phones). */
 const LOOKS: { name: string; alt: string; glints: [number, number][] }[] = [
-  { name: "30386", alt: "A polki choker with a band of pink stones and pale green drops, worn close to the neck", glints: [[57, 50], [40, 58], [70, 60], [50, 72]] },
-  { name: "30392", alt: "A polki choker with red and green stones, worn close to the neck", glints: [[52, 58], [36, 50], [68, 52], [50, 72]] },
-  { name: "30389", alt: "A tiered polki necklace with green drops on a dark stand", glints: [[53, 40], [34, 38], [70, 38], [52, 58]] },
+  { name: "saree", alt: "A woman in a black and gold saree with gold jewellery", glints: [[50, 20], [46, 24], [55, 30], [52, 46]] },
+  { name: "sapphire-drops", alt: "Sapphire and diamond drop earrings on a dark leaf", glints: [[37, 33], [44, 40], [62, 56], [70, 63]] },
+  { name: "chain-black", alt: "A gold chain necklace and bracelet worn with black", glints: [[42, 30], [58, 33], [50, 38], [62, 82]] },
 ];
-const shot = (id: string) => `/catalogue/${id}-1.jpeg`;
+const shot = (id: string) => (/^\d+$/.test(id) ? `/catalogue/${id}-1.jpeg` : `/photos/${id}.webp`);
+const set = (id: string) => (/^\d+$/.test(id) ? undefined : `/photos/${id}-s.webp 800w, /photos/${id}.webp 1800w`);
 /** The other kinds of party wear: label, type, and the piece whose photograph stands for it */
-const KINDS_BELOW: [string, string, string][] = [["Diamond necklaces", "necklace", "30221"], ["Pendant sets", "pendant-set", "30353"], ["Statement earrings", "earrings", "30088"], ["Bangles", "bangle", "29954"], ["Polki", "polki-set", "30374"], ["Men's rings", "mens-ring", "30191"]];
+const KINDS_BELOW: [string, string, string][] = [["Diamond necklaces", "necklace", "30221"], ["Pendant sets", "pendant-set", "30353"], ["Statement earrings", "earrings", "30088"], ["Bangles", "bangle", "29954"], ["Polki", "polki-set", "30395"], ["Men's rings", "mens-ring", "30191"]];
 
 /** The party wear chapter of the homepage: models wearing the look, four pieces turning beside them, and the other six styles under them. */
 export function Party() {
   const { data: found } = useParty();
   const data = found?.items.filter((p) => !LOOKS.some((l) => p.slug.endsWith(l.name)) && !KINDS_BELOW.some(([, , id]) => p.slug.endsWith(id)));
-  const ref = useRef<HTMLDivElement>(null);
-  const calm = useReducedMotion();
-  const inView = useInView(ref, { amount: 0.3 });
-  const [i, setI] = useState(0);
-  const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (!inView || calm || touched) return;
-    const t = setInterval(() => setI((v) => (v + 1) % LOOKS.length), 5200);
-    return () => clearInterval(t);
-  }, [inView, calm, touched]);
-  const look = LOOKS[i];
+  const look = LOOKS[2]; // a gold chain worn with black: the owner turned down the saree and the sapphire drops here
   const src = shot(look.name);
   if (data && data.length < 4) return null; // a shop that has not added these pieces yet
   return (
     <section className="party" id="party" aria-label="Party wear">
       <div className="wrap party-in">
-        <div className="party-lead" ref={ref}>
-          <AnimatePresence initial={false}>
-            <motion.div key={look.name} className="party-look" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.3 }}>
-              <motion.img src={src} alt={look.alt} loading="lazy" decoding="async" style={{ objectPosition: focusOf(src) }} initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 6.5, ease: "easeOut" }} />
-            </motion.div>
-          </AnimatePresence>
-          <Glints key={i} at={look.glints} />
+        <div className="party-lead">
+            <div className="party-look">
+              <motion.img src={src} srcSet={set(look.name)} sizes="(max-width: 1000px) 100vw, 52vw" alt={look.alt} loading="lazy" decoding="async" style={{ objectPosition: "50% 30%" }} initial={{ scale: 1.08 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ duration: 2.4, ease: "easeOut" }} />
+            </div>
+          <Glints at={look.glints} />
           <div className="party-words">
             <Lines lines={[<>Party <em className="gold">wear</em></>]} />
             <p>Made to sparkle: necklaces, sets, earrings, bangles and bracelets for the evenings you dress up for.</p>
-            <div className="row between">
-              <Link className="btn" to="/collections/party-wear">Shop party wear</Link>
-              <div className="party-dots" role="group" aria-label="Choose a look">{LOOKS.map((l, k) => <button key={l.name} type="button" aria-label={`Look ${k + 1}`} aria-pressed={k === i} onClick={() => { setI(k); setTouched(true); }} />)}</div>
-            </div>
+            <div className="row"><Link className="btn" to="/collections/party-wear">Shop party wear</Link></div>
           </div>
         </div>
-        <div className="party-four">{data ? data.slice(0, 4).map((p, k) => <Rise key={p.id} delay={k * 0.08}><ProductCard p={p} turning label={p.typeName} /></Rise>) : <CardSkeletons n={4} />}</div>
+        <div className="party-four">{data ? data.slice(0, 4).map((p, k) => <Rise key={p.id} delay={k * 0.08}><ProductCard p={p} label={p.typeName} /></Rise>) : <CardSkeletons n={4} />}</div>
       </div>
       <ul className="wrap party-styles">
         {KINDS_BELOW.map(([label, type, id], k) => (
           <motion.li key={id} initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: k * 0.07, ease: EASE }}>
-            <Link to={type === "polki-set" ? "/collections/polki-jewellery" : `/shop?occasion=party&type=${type}`}><span className="party-arch"><img src={`/catalogue/${id}-1-card.webp`} alt="" loading="lazy" decoding="async" /></span><b>{label}</b></Link>
+            <Link to={type === "polki-set" ? "/collections/polki-jewellery" : `/shop?occasion=party&type=${type}`}><span className="party-arch"><i className="facets" aria-hidden><b /><b /><b /><b /></i><img src={`/catalogue/${id}-1-card.webp`} alt="" loading="lazy" decoding="async" /></span><b>{label}</b></Link>
           </motion.li>
         ))}
       </ul>
@@ -100,7 +87,7 @@ export function PartyBook() {
       <header className="book-head">
         {LOOKS.map((l, k) => (
           <motion.div key={l.name} className="book-photo" initial={{ clipPath: "inset(100% 0 0 0)" }} animate={{ clipPath: "inset(0% 0 0 0)" }} transition={{ duration: 1.2, delay: k * 0.14, ease: [0.65, 0, 0.15, 1] }}>
-            <img src={shot(l.name)} alt={l.alt} style={{ objectPosition: focusOf(shot(l.name)) }} /><Glints at={l.glints} />
+            <img src={shot(l.name)} srcSet={set(l.name)} sizes="(max-width: 700px) 50vw, 36vw" alt={l.alt} style={{ objectPosition: focusOf(shot(l.name)) }} /><Glints at={l.glints} />
           </motion.div>
         ))}
         <div className="wrap book-words"><Lines as="h1" now delay={0.5} lines={[<>Party <em className="gold">wear</em></>]} /><p>Made to sparkle: necklaces, sets, earrings, bangles and bracelets for the evenings you dress up for.</p></div>

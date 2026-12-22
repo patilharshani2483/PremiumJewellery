@@ -10,7 +10,7 @@ import { useSite } from "../lib/store";
 import { Decks } from "../ui/Decks";
 import { CardSkeletons, Icon, Meta, ProductCard, Stars } from "../ui/kit";
 import { EASE, Lines, Picture, Rise } from "../ui/reveal";
-import { Chain } from "./Chain";
+import { Chain, LIGHT } from "./Chain";
 import { Closeup } from "./Closeup";
 import { Finder } from "./Finder";
 import { Lamp } from "./Lamp";
@@ -84,7 +84,7 @@ function Fresh() {
   return (
     <section className="fresh">
       <div className="wrap sect-head"><Lines lines={[<>New <Gold>arrivals</Gold></>]} /><Link className="link" to="/shop/new-arrivals">All new pieces</Link></div>
-      {data ? <Chain items={data.items.filter((p) => !isOne(p.slug, SHOWN)).slice(0, 12)} /> : <div className="chain-wait" />}
+      {data ? <Chain items={data.items.filter((p) => !isOne(p.slug, SHOWN) && LIGHT.has((p.sku ?? "").replace("RJ-", ""))).slice(0, 12)} /> : <div className="chain-wait" />}
     </section>
   );
 }
