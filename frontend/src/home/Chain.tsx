@@ -18,7 +18,7 @@ export function Chain({ items }: { items: Card[] }) {
   const rail = useRef<HTMLDivElement>(null);
   const push = useRef<Record<number, number>>({});
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
-  const go = (d: number) => rail.current?.scrollBy({ left: d * rail.current.clientWidth * 0.7, behavior: "smooth" });
+  const go = (d: number) => rail.current?.scrollBy({ left: d * rail.current.clientWidth * (rail.current.clientWidth < 700 ? 1 : 0.7), behavior: "smooth" }); // phones: one whole pair at a time
 
   useEffect(() => {
     const el = rail.current!;
