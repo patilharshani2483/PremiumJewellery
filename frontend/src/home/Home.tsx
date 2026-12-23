@@ -105,7 +105,7 @@ function Stage() {
   const first = MODELS[0].design;
   // While the visitor looks at the opening film, the stage gets its light and geometry ready in small steps.
   useEffect(() => {
-    if (flat) return;
+    if (flat || innerWidth < 700) return; // on a phone the 3D code waits until the visitor scrolls near it
     const t = setTimeout(() => void loadStage().then((m) => m.warm(first)).catch(() => {}), 1200);
     return () => clearTimeout(t);
   }, [flat, first]);

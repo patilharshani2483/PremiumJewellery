@@ -65,7 +65,8 @@
   .party-styles a:hover > b::after { width: 70%; }
 }
 /* Without a mouse the light keeps running slowly round every stone */
-@media (hover: none) { .party-styles .party-arch { animation: edge-run 7s linear infinite; } .party-styles li:nth-child(even) .party-arch { animation-direction: reverse; } }
+/* Touch screens: the gold edge stays still, so scrolling past it costs nothing */
+@media (hover: none) { .party-styles .party-arch { animation: none; } }
 @keyframes edge-run { to { --run: 360deg; } }
 @keyframes facet-catch { 0% { opacity: 0; scale: 0.2; rotate: 0deg; } 30% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 0.4; rotate: 90deg; } }
 @media (prefers-reduced-motion: reduce) { .party-styles .party-arch, .party-styles a:hover .party-arch, .party-styles a:hover .facets b { animation: none; } }

@@ -74,15 +74,17 @@ wishlist.delete("/:id", async (req, res) => {
 /* ── Addresses ── */
 export const addresses = Router();
 addresses.use(requireUser);
+// A list left on "Choose" sends nothing: read a missing field as empty, so the shopper sees "Choose a state." and not a type error.
+const text = (min: number, message: string, max: number) => z.preprocess((v) => v ?? "", z.string().trim().min(min, message).max(max));
 const addressBody = z.object({
   label: z.string().trim().max(20).default("Home"),
-  name: z.string().trim().min(2, "Enter the recipient's name.").max(80),
+  name: text(2, "Enter the recipient's name.", 80),
   phone: phoneField,
-  line1: z.string().trim().min(4, "Enter a street address.").max(160),
+  line1: text(4, "Enter a street address.", 160),
   line2: z.string().trim().max(160).default(""),
-  city: z.string().trim().min(2, "Enter a city.").max(60),
-  state: z.string().trim().min(2, "Choose a state.").max(60),
-  pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit pincode."),
+  city: text(2, "Enter a city.", 60),
+  state: text(2, "Choose a state.", 60),
+  pincode: z.preprocess((v) => v ?? "", z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit pincode.")),
   isDefault: z.boolean().default(false),
 });
 addresses.get("/", async (req, res) => {

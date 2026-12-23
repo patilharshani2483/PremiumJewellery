@@ -11,6 +11,8 @@ const PIECES = [
   { id: "07", label: "Red and white bangles", to: "/shop/bangle-bracelet?type=bangle" }, { id: "15", label: "Yellow stone ring", to: "/shop/rings-nose?type=womens-ring" },
 ];
 const DWELL = 8000, DARK = 620;
+/** Phones get films cut at 540 px: a third of the weight, and no difference at that size. */
+const SMALL = typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
 const saver = () => Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
 
 /**
@@ -123,7 +125,7 @@ function Film({ id, label, on, play, still, started }: { id: string; label: stri
   return (
     <span className={`lamp-film ${on ? "on" : ""}`}>
       <img src={`/light/${id}.webp`} alt={on ? label : ""} fetchPriority={on ? "high" : "low"} draggable={false} />
-      {!still && <video ref={ref} className={moving ? "on" : ""} src={`/light/${id}.mp4`} muted loop playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden onPlaying={() => { setMoving(true); started(); }} />}
+      {!still && <video ref={ref} className={moving ? "on" : ""} src={`/light/${id}${SMALL ? "-m" : ""}.mp4`} muted loop playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden onPlaying={() => { setMoving(true); started(); }} />}
     </span>
   );
 }
