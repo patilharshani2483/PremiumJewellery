@@ -33,6 +33,12 @@ function reason(err: unknown) {
   return "The API could not start. See the function logs in Vercel.";
 }
 
+/** Which deployment answered and which of the shop's settings reached it: names only, never values. */
+function where() {
+  const e = process.env;
+  return { env: e.VERCEL_ENV, commit: e.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), settings: Object.keys(e).filter((k) => /^(MONGO|JWT|ADMIN|SITE_URL|FREE_SHIPPING)/i.test(k)).sort() };
+}
+
 const shellFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../frontend/dist/index.html");
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
@@ -51,6 +57,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
     res.writeHead(503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     const health = req.url?.startsWith("/api/health");
-    res.end(JSON.stringify({ message: "The shop is being set up. Please try again shortly.", ...(health && { ok: false, reason: reason(err) }) }));
+    res.end(JSON.stringify({ message: "The shop is being set up. Please try again shortly.", ...(health && { ok: false, reason: reason(err), deploy: where() }) }));
   }
 }
