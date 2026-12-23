@@ -36,7 +36,7 @@ function reason(err: unknown) {
 /** Which deployment answered and which of the shop's settings reached it: names only, never values. */
 function where() {
   const e = process.env;
-  return { env: e.VERCEL_ENV, commit: e.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), settings: Object.keys(e).filter((k) => /^(MONGO|JWT|ADMIN|SITE_URL|FREE_SHIPPING)/i.test(k)).sort() };
+  return { env: e.VERCEL_ENV, commit: e.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), settings: Object.keys(e).filter((k) => /(MONGO|JWT|ADMIN|SITE_URL|FREE_SHIPPING)/i.test(k)).sort() };
 }
 
 const shellFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../frontend/dist/index.html");

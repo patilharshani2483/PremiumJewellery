@@ -1,10 +1,18 @@
 import "dotenv/config";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const e = process.env;
 // Values pasted into a hosting dashboard often carry stray spaces, line breaks or quotes.
 for (const k of ["MONGODB_URI", "JWT_SECRET", "SITE_URL", "ADMIN_EMAIL"]) if (e[k]) e[k] = e[k]!.trim().replace(/^(["'])(.*)\1$/s, "$2").trim();
+// A database connected through a hosting dashboard may arrive under another name, such as STORAGE_MONGODB_URI or MONGO_URL.
+if (!e.MONGODB_URI) {
+  const other = Object.keys(e).sort().find((k) => /(^|_)(MONGODB_URI|MONGODB_URL|MONGO_URL|MONGO_URI|DATABASE_URL)$/.test(k) && /^mongodb(\+srv)?:\/\//.test(e[k]!.trim()));
+  if (other) e.MONGODB_URI = e[other]!.trim().replace(/^(["'])(.*)\1$/s, "$2").trim();
+}
+// Without JWT_SECRET, a key is derived from the database address: private, and the same on every instance. Changing either signs everyone out.
+if (!e.JWT_SECRET && e.MONGODB_URI) e.JWT_SECRET = createHash("sha256").update(`rajani-jewels-session:${e.MONGODB_URI}`).digest("hex");
 // Vercel knows its own address, so SITE_URL is only needed there for a custom domain.
 if (!e.SITE_URL && e.VERCEL_PROJECT_PRODUCTION_URL) e.SITE_URL = `https://${e.VERCEL_PROJECT_PRODUCTION_URL}`;
 export const isProd = e.NODE_ENV === "production";
