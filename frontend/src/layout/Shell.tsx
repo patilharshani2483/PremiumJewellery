@@ -5,6 +5,7 @@ import { inr } from "../lib/api";
 import { setQty, useQuote, useStore } from "../lib/store";
 import { Drawer, Qty, QuickView } from "../ui/kit";
 import { startTilt } from "../ui/tilt";
+import { startLit } from "../ui/Lit";
 import { Crest } from "../ui/Logo";
 import { TabBar, Thread } from "./Extras";
 import { Footer } from "./Footer";
@@ -79,6 +80,7 @@ export function Shell() {
   const { pathname, hash } = useLocation();
   useQuote();
   useEffect(startTilt, []);
+  useEffect(startLit, []);
   useEffect(() => {
     if (!hash) return void window.scrollTo({ top: 0, behavior: "instant" });
     let tries = 0;

@@ -65,8 +65,14 @@
   .party-styles a:hover > b::after { width: 70%; }
 }
 /* Without a mouse the light keeps running slowly round every stone */
-/* Touch screens: the gold edge stays still, so scrolling past it costs nothing */
-@media (hover: none) { .party-styles .party-arch { animation: none; } }
+/* Touch screens: the row crossing the middle of the screen lights up as a hovered one does (ui/Lit.ts) */
+@media (hover: none) {
+  .party-styles a.lit .party-arch { padding: 3px; translate: 0 -0.5rem; box-shadow: 0 1.6rem 2.4rem -1rem rgb(230 195 130 / 0.35); animation: edge-run 2.4s linear infinite; }
+  .party-styles a.lit .party-arch img { scale: 1.08; filter: brightness(1.12) contrast(1.05); }
+  .party-styles a.lit .facets b { animation: facet-catch 1.6s ease-out infinite; } .party-styles a.lit .facets b:nth-child(2) { animation-delay: 0.4s; } .party-styles a.lit .facets b:nth-child(3) { animation-delay: 0.8s; } .party-styles a.lit .facets b:nth-child(4) { animation-delay: 1.2s; }
+  .party-styles a.lit > b { color: var(--color-gold-light); } .party-styles a.lit > b::after { width: 70%; }
+  .party-styles a.lit .party-arch::after { background-position: -130% 0; transition: background-position 1.1s var(--ease); }
+}
 @keyframes edge-run { to { --run: 360deg; } }
 @keyframes facet-catch { 0% { opacity: 0; scale: 0.2; rotate: 0deg; } 30% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 0.4; rotate: 90deg; } }
 @media (prefers-reduced-motion: reduce) { .party-styles .party-arch, .party-styles a:hover .party-arch, .party-styles a:hover .facets b { animation: none; } }
