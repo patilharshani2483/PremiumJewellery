@@ -63,14 +63,14 @@ function Collections() {
 function Bridal() {
   const { data } = useQuery({ queryKey: ["home-wedding"], queryFn: list("occasion=bridal&type=temple-jewellery,tika,nath,sarpech&limit=30") });
   const all = data?.items ?? [];
-  const three = [...BRIDAL.flatMap((x) => all.find((p) => isOne(p.slug, [x])) ?? []), ...all.filter((p) => !isOne(p.slug, BRIDAL))].slice(0, 3);
+  const three = [...BRIDAL.flatMap((x) => all.find((p) => isOne(p.slug, [x])) ?? []), ...all.filter((p) => !isOne(p.slug, BRIDAL))].slice(0, 6);
   return (
     <section className="bridal">
       <Picture className="bridal-photo" name="bride" alt="A bride in a gold saree wearing temple jewellery" sizes="(max-width: 900px) 100vw, 46vw" />
       <div className="bridal-side">
         <Lines lines={["For the", <Gold>wedding day</Gold>]} />
         <Rise><p>Tika, sarpech, nath, temple and Rajasthani jewellery for the big day.</p></Rise>
-        <div className="bridal-three">{data ? three.map((p, i) => <Rise key={p.id} delay={i * 0.1}><ProductCard p={p} /></Rise>) : <CardSkeletons n={3} />}</div>
+        <div className="bridal-three">{data ? three.map((p, i) => <Rise key={p.id} delay={i * 0.1}><ProductCard p={p} /></Rise>) : <CardSkeletons n={6} />}</div>
         <Rise><Link className="btn" to="/shop?occasion=bridal">All wedding jewellery</Link></Rise>
       </div>
     </section>

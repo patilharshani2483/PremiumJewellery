@@ -64,7 +64,7 @@
 @media (max-width: 1100px) { .finder-in { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) {
   .finder-line { font-size: 1.5rem; } .finder-gems { grid-template-columns: repeat(3, minmax(0, 1fr)); } .finder-gems img { width: 56%; }
-  .finder-three { grid-template-columns: repeat(3, 62vw); overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); } .finder-three > * { scroll-snap-align: start; }
+  .finder-three { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.6rem; } /* phones: two by three, nothing cut at the edge */
 }
 
 /* The loupe: one photograph, and a glass that enlarges whatever lies under it */
@@ -89,9 +89,11 @@
 .bridal-photo { height: 100%; min-height: clamp(32rem, 84vh, 46rem); } .bridal-photo.picture::after { border-width: 0 1px 0 0; border-color: var(--color-border-strong); } .bridal-photo img { filter: brightness(1.1); }
 .bridal-side { align-self: center; display: grid; gap: 1.7rem; justify-items: start; min-width: 0; padding: clamp(3rem, 6vw, 6rem) max(var(--gutter), calc((100vw - 1720px) / 2 + var(--gutter))) clamp(3rem, 6vw, 6rem) clamp(2rem, 5vw, 6rem); } .bridal h2 { font-size: clamp(2.7rem, 4.8vw, 4.8rem); line-height: 0.95; } .bridal-side > div > p { font: 400 clamp(1.3rem, 1.6vw, 1.6rem)/1.4 var(--display); max-width: 32ch; }
 .bridal-three { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.8rem, 1.3vw, 1.5rem); margin-block: 0.6rem; }
-@media (max-width: 1200px) { .bridal-three .card-body { display: grid; grid-template-columns: minmax(0, 1fr); } .bridal-three .price { justify-content: flex-start; text-align: left; } }
+/* Narrow columns: name, then price, then details; long names stop at two lines */
+.bridal-three .card-body { display: grid; grid-template-columns: minmax(0, 1fr); } .bridal-three .price { justify-content: flex-start; text-align: left; grid-column: 1; grid-row: auto; flex-direction: row; align-items: baseline; }
+.bridal-three .card-name, .finder-three .card-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 @media (max-width: 900px) { .bridal { grid-template-columns: minmax(0, 1fr); } .bridal-photo { min-height: 0; height: auto; aspect-ratio: 4 / 5; max-height: 92svh; width: 100%; } .bridal-photo.picture::after { border-width: 0 0 1px; } .bridal-side { padding: 2.6rem var(--gutter) 3.4rem; } }
-@media (max-width: 560px) { .bridal-three { grid-template-columns: repeat(3, 62vw); overflow-x: auto; scrollbar-width: none; width: calc(100% + 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); } .bridal-three > * { scroll-snap-align: start; } }
+@media (max-width: 560px) { .bridal-three { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.6rem; } } /* phones: two by three, nothing cut at the edge */
 
 /* 6 New arrivals: a rail that runs off the page */
 .chain-wait { height: 34rem; } .fresh { overflow: hidden; padding-block: var(--space); background: radial-gradient(ellipse 80% 60% at 70% 55%, #1a1815, var(--color-background)); position: relative; z-index: 1; }

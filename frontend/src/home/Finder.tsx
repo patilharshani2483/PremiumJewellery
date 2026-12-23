@@ -36,7 +36,7 @@ export function Finder({ shown, ready }: { shown: string[]; ready: boolean }) {
   const has = (v: string) => !v || !colours || colours.has(v);
   useEffect(() => { if (stone && !has(stone)) setStone(""); }); // a colour with nothing left for the new choice falls back to any stone
   const all = data?.items ?? [];
-  const picks = [...all.filter((p) => !shown.includes(p.slug)), ...all.filter((p) => shown.includes(p.slug))].slice(0, 3); // pieces not yet seen on this page come first
+  const picks = [...all.filter((p) => !shown.includes(p.slug)), ...all.filter((p) => shown.includes(p.slug))].slice(0, 6); // pieces not yet seen on this page come first
   const count = data?.total ?? 0;
   return (
     <section className="finder" id="find" aria-label="Jewellery finder">
@@ -74,7 +74,7 @@ export function Finder({ shown, ready }: { shown: string[]; ready: boolean }) {
                 <AnimatePresence mode="popLayout" initial={false}>
                   {picks.map((p, i) => <motion.div key={p.id} layout="position" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ duration: 0.55, delay: i * 0.07, ease: EASE }}><ProductCard p={p} /></motion.div>)}
                 </AnimatePresence>
-              ) : <CardSkeletons n={3} />}
+              ) : <CardSkeletons n={6} />}
             </div>
           )}
         </div>
